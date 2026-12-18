@@ -1,0 +1,779 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>橘望 · 嵌套式动态舞台示范（章 0 实景：分屏讲解 ⇄ 全屏放大 ⇄ 划走纯人物）</title>
+<style>
+  :root {
+    /* 可爱二次元波普配色（碧蓝档案清新樱粉紫 × 晴空淡蓝 × 橘望青绿/琥珀点缀） */
+    --bg-top: #FDF5FB;
+    --bg-mid: #F4EAF9;
+    --bg-bot: #E7EEF9;
+    --ink: #222840;
+    --muted: #6C647E;
+    --coral: #E04B72;      /* 可爱樱桃玫红 */
+    --amber: #E28E26;      /* 暖橘琥珀 */
+    --sage: #6BB367;       /* 呼应橘望青绿发色 */
+    --sky: #56B2F5;        /* 呼应橘望制服晴空蓝条纹 */
+    --navy: #232A45;
+    --glass: rgba(255, 253, 255, 0.88);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #111016;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+    user-select: none;
+  }
+
+  #stage {
+    position: relative;
+    width: 1920px; height: 1080px;
+    min-width: 1920px; min-height: 1080px; flex-shrink: 0;
+    background: radial-gradient(ellipse at 50% 42%, var(--bg-top) 0%, var(--bg-mid) 58%, var(--bg-bot) 100%);
+    overflow: hidden;
+    transform-origin: center center;
+    box-shadow: 0 28px 90px rgba(0,0,0,.68);
+  }
+
+  /* ==================== 动态可爱二次元波普背景层（流动星点网格 + 呼吸光晕 + 漂浮闪星 + 60fps Canvas 粒子流） ==================== */
+  .bg-texture {
+    position: absolute; inset: 0; pointer-events: none; z-index: 1;
+    background-image:
+      linear-gradient(-16deg, transparent 0%, transparent 18%, rgba(255,255,255,0.52) 18%, rgba(255,255,255,0.52) 30%, transparent 30%, transparent 66%, rgba(255,255,255,0.44) 66%, rgba(255,255,255,0.44) 74%, transparent 74%);
+  }
+  /* 呼吸漂移的樱粉 & 晴空蓝柔光云团 */
+  .bg-aurora {
+    position: absolute; inset: -120px; pointer-events: none; z-index: 1;
+    background:
+      radial-gradient(circle 480px at 16% 22%, rgba(255, 166, 206, 0.34) 0%, transparent 70%),
+      radial-gradient(circle 540px at 84% 78%, rgba(122, 204, 255, 0.34) 0%, transparent 70%),
+      radial-gradient(circle 380px at 78% 18%, rgba(178, 228, 146, 0.24) 0%, transparent 70%);
+    animation: auroraDrift 11s ease-in-out infinite alternate;
+  }
+  @keyframes auroraDrift {
+    0%   { transform: translate(0px, 0px) scale(1); }
+    50%  { transform: translate(42px, -28px) scale(1.06); }
+    100% { transform: translate(-34px, 32px) scale(1.02); }
+  }
+  /* 斜向柔和扫光带 */
+  .bg-shimmer {
+    position: absolute; top: -20%; left: -40%; width: 32%; height: 140%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.36), transparent);
+    transform: skewX(-22deg); pointer-events: none; z-index: 2;
+    animation: shimmerSweep 8.5s ease-in-out infinite;
+  }
+  @keyframes shimmerSweep {
+    0%   { left: -45%; opacity: 0; }
+    18%  { opacity: 1; }
+    65%  { left: 135%; opacity: 0.9; }
+    100% { left: 135%; opacity: 0; }
+  }
+  /* 持续斜向匀速流动的二次元微星点网格（标志性动漫直播间/VTuber 动态感！） */
+  .bg-acg-dots {
+    position: absolute; inset: 0; pointer-events: none; z-index: 2;
+    background-image: radial-gradient(rgba(130, 108, 178, 0.24) 2.4px, transparent 2.4px);
+    background-size: 32px 32px;
+    -webkit-mask-image: radial-gradient(ellipse 74% 72% at 50% 50%, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.85) 100%);
+    mask-image: radial-gradient(ellipse 74% 72% at 50% 50%, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.85) 100%);
+    animation: dotScroll 4.6s linear infinite;
+  }
+  @keyframes dotScroll {
+    from { background-position: 0px 0px; }
+    to   { background-position: 64px 64px; }
+  }
+  /* 60fps 轻盈可爱二次元粒子流 Canvas 层 */
+  #acg-particles {
+    position: absolute; inset: 0; width: 1920px; height: 1080px;
+    min-width: 1920px; min-height: 1080px; flex-shrink: 0;
+    pointer-events: none; z-index: 3;
+  }
+  .bg-rail-blueprint { position: absolute; inset: 0; pointer-events: none; z-index: 3; opacity: 0.96; }
+  .rail-dash-flow { animation: dashFlow 3.4s linear infinite; }
+  @keyframes dashFlow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -56; } }
+  .acg-float-a { animation: floatSlowA 4.8s ease-in-out infinite; transform-origin: center; }
+  .acg-float-b { animation: floatSlowB 5.6s ease-in-out infinite; transform-origin: center; }
+  @keyframes floatSlowA { 0%,100%{transform:translateY(0px) rotate(0deg) scale(1)} 50%{transform:translateY(-18px) rotate(12deg) scale(1.08)} }
+  @keyframes floatSlowB { 0%,100%{transform:translateY(0px) rotate(0deg) scale(1)} 50%{transform:translateY(16px) rotate(-14deg) scale(0.94)} }
+
+  /* 可爱颜文字弹出小气泡（配合橘望情绪与特写！） */
+  .kaomoji-tag {
+    display: inline-block; margin-left: 8px;
+    font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+    font-weight: 800; color: var(--coral);
+  }
+  #solo-kaomoji {
+    position: absolute; left: 1185px; top: 280px; z-index: 40;
+    background: rgba(255,255,255,0.92);
+    border: 2.5px solid var(--coral);
+    border-radius: 22px 22px 22px 6px;
+    padding: 14px 26px;
+    box-shadow: 0 14px 32px rgba(224, 75, 114, 0.18);
+    font-size: 28px; font-weight: 900; color: var(--coral);
+    opacity: 0; transform: scale(0.75) translateY(18px);
+    transition: opacity .42s ease, transform .48s cubic-bezier(.34,1.35,.42,1);
+    pointer-events: none;
+  }
+  #stage.mode-closeup #solo-kaomoji {
+    opacity: 1; transform: scale(1) translateY(0);
+    transition-delay: .22s;
+  }
+
+  #bg-halo-aura {
+    position: absolute; width: 680px; height: 680px; top: 165px; left: 50%;
+    transform: translateX(-50%) scale(1);
+    z-index: 3; pointer-events: none; opacity: 0.24;
+    transition: left .78s cubic-bezier(.34,1.06,.42,1), opacity .55s ease, transform .78s cubic-bezier(.34,1.06,.42,1);
+  }
+  #bg-halo-aura.closeup { transform: translateX(-50%) scale(1.30); opacity: 0.38; }
+  #bg-halo-aura svg { width: 100%; height: 100%; animation: slowHaloSpin 48s linear infinite; }
+  @keyframes slowHaloSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  #closeup-vignette {
+    position: absolute; inset: 0; z-index: 4; pointer-events: none;
+    background: radial-gradient(circle at 50% 48%, transparent 38%, rgba(35, 42, 69, 0.14) 100%);
+    opacity: 0; transition: opacity .65s ease;
+  }
+  #stage.mode-closeup #closeup-vignette { opacity: 1; }
+
+  /* 顶部极简进度条（当嵌套子 HTML 放大到全屏时自动柔和淡出，绝不抢全屏戏！） */
+  #top-hud {
+    position: absolute; top: 0; left: 0; right: 0; height: 90px; z-index: 45;
+    transition: opacity .45s ease;
+  }
+  #stage.portal-fullscreen #top-hud { opacity: 0; pointer-events: none; }
+
+  #progress-rail { position: absolute; top: 0; left: 0; right: 0; height: 5px; background: rgba(35,42,69,0.08); }
+  #progress-fill { height: 100%; width: 20%; background: linear-gradient(90deg, var(--navy), var(--coral)); transition: width .5s cubic-bezier(.22,1,.36,1); }
+  #top-left-bar { position: absolute; top: 24px; left: 48px; display: flex; align-items: center; gap: 16px; }
+  #chapter-badge {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(255,253,255,0.88); backdrop-filter: blur(8px);
+    border: 1px solid rgba(35,42,69,0.12); border-radius: 999px;
+    padding: 7px 22px 7px 11px; box-shadow: 0 6px 18px rgba(35,42,69,0.06);
+    font-size: 18px; font-weight: 800; color: var(--ink);
+  }
+  .badge-idx { background: var(--navy); color: #fff; font-family: Consolas, monospace; font-size: 14px; padding: 3px 11px; border-radius: 999px; }
+  .top-disclaimer { font-size: 13px; font-weight: 600; color: rgba(35,42,69,0.44); font-family: Consolas, "Microsoft YaHei", monospace; }
+
+  #route-tracker {
+    position: absolute; top: 28px; right: 50px;
+    display: flex; align-items: center;
+    background: rgba(255,253,255,0.84); border: 1px solid rgba(35,42,69,0.11);
+    border-radius: 999px; padding: 9px 18px; box-shadow: 0 6px 16px rgba(35,42,69,0.06);
+  }
+  .rt-node { display: flex; align-items: center; cursor: pointer; }
+  .rt-line { width: 22px; height: 3px; background: rgba(35,42,69,0.18); transition: background .3s ease; }
+  .rt-line.done { background: var(--navy); }
+  .rt-dot { width: 13px; height: 13px; border-radius: 999px; border: 3px solid rgba(35,42,69,0.28); background: #fff; transition: all .28s ease; }
+  .rt-dot.done { border-color: var(--navy); background: var(--navy); }
+  .rt-dot.active { width: 19px; height: 19px; border-color: var(--coral); background: var(--coral); box-shadow: 0 0 0 4px rgba(214,69,100,0.20); }
+
+  /* ==================== 橘望 IP 主角层 ==================== */
+  #hero-wrap {
+    position: absolute; bottom: -560px; left: 50%;
+    transform: translateX(-50%) scale(0.95);
+    width: 820px; height: 1520px; z-index: 28;
+    display: flex; align-items: flex-end; justify-content: center;
+    transition: left .78s cubic-bezier(.34,1.06,.42,1),
+                bottom .78s cubic-bezier(.34,1.06,.42,1),
+                transform .78s cubic-bezier(.34,1.06,.42,1),
+                opacity .45s ease;
+    pointer-events: none;
+  }
+  #hero-wrap.pos-center  { left: 50%;   bottom: -560px; transform: translateX(-50%) scale(0.95); }
+  #hero-wrap.pos-left    { left: 19.5%; bottom: -475px; transform: translateX(-50%) scale(0.97); }
+  /* 纯人物正中拉镜特写（无任何文字和图表，彻底强调橘望本体！） */
+  #hero-wrap.pos-closeup { left: 50%;   bottom: -765px; transform: translateX(-50%) scale(1.27); }
+  /* 当嵌套子 HTML 放大全屏时，橘望轻微让位退至幕边 */
+  #hero-wrap.pos-tuck-left { left: -12%; bottom: -475px; transform: translateX(-50%) scale(0.95); opacity: 0.35; }
+
+  #hero-walk { display: flex; align-items: flex-end; justify-content: center; transform-origin: 50% 90%; }
+  #hero-walk.walking-left  { animation: walkLeft  .74s ease-in-out; }
+  #hero-walk.walking-right { animation: walkRight .74s ease-in-out; }
+  @keyframes walkLeft  { 0%,100%{transform:translateY(0) rotate(0)} 22%{transform:translateY(-20px) rotate(-2deg)} 44%{transform:translateY(3px) rotate(-.8deg)} 66%{transform:translateY(-18px) rotate(-1.8deg)} }
+  @keyframes walkRight { 0%,100%{transform:translateY(0) rotate(0)} 22%{transform:translateY(-20px) rotate(2deg)}  44%{transform:translateY(3px) rotate(.8deg)}  66%{transform:translateY(-18px) rotate(1.8deg)} }
+
+  #hero-gesture { display: flex; align-items: flex-end; justify-content: center; transform-origin: 50% 85%; }
+  #hero-gesture.push-right { animation: gesturePushRight .38s cubic-bezier(.22,1,.36,1); }
+  @keyframes gesturePushRight {
+    0%   { transform: translateX(0) rotate(0deg); }
+    28%  { transform: translateX(-16px) rotate(-1.8deg); }
+    65%  { transform: translateX(32px) translateY(-8px) rotate(3.0deg); }
+    100% { transform: translateX(0) rotate(0deg); }
+  }
+
+  #hero-sway {
+    position: relative; width: 780px; height: 1470px; transform-origin: 50% 86%;
+    animation: poisedTalk 3.3s ease-in-out infinite;
+    filter: drop-shadow(0 18px 26px rgba(35,42,69,0.14));
+  }
+  #stage.mode-closeup #hero-sway { animation: poisedTalkCloseup 3.6s ease-in-out infinite; }
+  .hero-sprite {
+    position: absolute; bottom: 0; left: 50%; height: 1470px; width: auto;
+    transform: translateX(-50%); transition: opacity .20s ease;
+  }
+  .hero-sprite.face-right { transform: translateX(-50%) scaleX(-1); }
+  .hero-sprite.hidden { opacity: 0; }
+  @keyframes poisedTalk { 0%,100%{transform:translateY(0) rotate(-.45deg)} 38%{transform:translateY(-5px) rotate(.38deg)} 72%{transform:translateY(-2px) rotate(.48deg)} }
+  @keyframes poisedTalkCloseup { 0%,100%{transform:translateY(0) rotate(-.20deg)} 40%{transform:translateY(-3px) rotate(.18deg)} 75%{transform:translateY(-1px) rotate(.22deg)} }
+
+  /* ==================== 核心黑科技：嵌套子 HTML 动态缩放视口（Split ⇄ 伪3D立体倾斜 ⇄ Fullscreen ⇄ Swipe-Off） ==================== */
+  #portal-shell {
+    position: absolute;
+    /* 态 1（右侧分屏讲解）：1080×607.5 完美 16:9 比例，严格避开左侧橘望白手套（从 x=755px 起！） */
+    left: 755px; top: 185px;
+    width: 1080px; height: 607.5px;
+    z-index: 50;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #0B1224;
+    transform-origin: 68% 50%;
+    will-change: transform, left, top, width, height;
+    box-shadow: 0 28px 72px rgba(35, 42, 69, 0.28), 0 0 0 2px rgba(35, 42, 69, 0.14);
+    transition: left .82s cubic-bezier(.22, 1, .36, 1),
+                top .82s cubic-bezier(.22, 1, .36, 1),
+                width .82s cubic-bezier(.22, 1, .36, 1),
+                height .82s cubic-bezier(.22, 1, .36, 1),
+                border-radius .75s ease,
+                opacity .48s ease,
+                transform .82s cubic-bezier(.22, 1, .36, 1),
+                box-shadow .72s ease;
+  }
+  /* 隐藏在右侧待命 */
+  #portal-shell.state-hidden {
+    opacity: 0; pointer-events: none;
+    transform: perspective(1750px) translateX(220px) rotateY(-18deg) rotateX(2deg) rotateZ(0deg) scale(0.92);
+  }
+  /* 态 1A：右侧平面分屏态 */
+  #portal-shell.state-split {
+    left: 755px; top: 185px; width: 1080px; height: 607.5px;
+    border-radius: 18px; opacity: 1;
+    transform: perspective(1750px) translateX(0px) rotateY(0deg) rotateX(0deg) rotateZ(0deg) scale(1);
+    box-shadow: 0 28px 72px rgba(35, 42, 69, 0.26), 0 0 0 2px rgba(255, 255, 255, 0.85);
+  }
+  /* 态 1B：右侧伪 3D 垂直空间立体倾斜态（带真实立体厚边与空间投影，咔哒阿柠式立体舞台感！） */
+  #portal-shell.state-split-3d {
+    left: 752px; top: 186px; width: 1080px; height: 607.5px;
+    border-radius: 20px; opacity: 1;
+    transform: perspective(1750px) translateX(0px) rotateY(-10.5deg) rotateX(2.4deg) rotateZ(-0.6deg) scale(0.99);
+    box-shadow:
+      8px 5px 0px rgba(35, 42, 69, 0.24),
+      15px 9px 0px rgba(86, 178, 245, 0.34),
+      26px 36px 76px rgba(35, 42, 69, 0.34),
+      0 0 0 2.5px rgba(255, 255, 255, 0.90);
+  }
+  /* 态 2：关键点丝滑扶正并放大全屏！（0deg 丝滑铺满 1920×1080 画布！） */
+  #portal-shell.state-full {
+    left: 0px; top: 0px; width: 1920px; height: 1080px;
+    min-width: 1920px; min-height: 1080px; flex-shrink: 0;
+    border-radius: 0px; opacity: 1;
+    transform: perspective(1750px) translateX(0px) rotateY(0deg) rotateX(0deg) rotateZ(0deg) scale(1);
+    box-shadow: none;
+    z-index: 58;
+  }
+  /* 态 3：被橘望一把向右侧 3D 翻飞划出画外！（退场给纯人物正中让位） */
+  #portal-shell.state-swiped {
+    left: 755px; top: 185px; width: 1080px; height: 607.5px;
+    opacity: 0; pointer-events: none;
+    transform: perspective(1750px) translateX(580px) rotateY(-24deg) rotateX(3deg) rotateZ(3deg) scale(0.90);
+  }
+
+  /* 内部 1920×1080 真实子 HTML 帧：使用 CSS zoom/scale 严格保持 16:9 清晰缩放！ */
+  #sub-frame {
+    width: 1920px; height: 1080px;
+    min-width: 1920px; min-height: 1080px; flex-shrink: 0;
+    border: none;
+    transform-origin: 0 0;
+    transform: scale(0.5625); /* 1080 / 1920 = 0.5625 */
+    transition: transform .82s cubic-bezier(.22, 1, .36, 1);
+    pointer-events: none;
+  }
+  #portal-shell.state-full #sub-frame {
+    transform: scale(1);
+  }
+
+  /* 嵌套视口顶部极简标签（分屏态显示当前嵌入内容，全屏态自动消失） */
+  #portal-label {
+    position: absolute; left: 755px; top: 132px; width: 1080px; z-index: 44;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 22px; font-weight: 800; color: var(--ink);
+    opacity: 0; transform: translateY(10px);
+    transition: opacity .38s ease, transform .38s ease;
+    pointer-events: none;
+  }
+  #portal-label.show { opacity: 1; transform: translateY(0); }
+  .portal-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,253,255,0.88); border: 1px solid rgba(35,42,69,0.12);
+    padding: 5px 16px; border-radius: 999px; font-size: 16px; font-weight: 800; color: var(--coral);
+  }
+  .portal-pill img { width: 20px; height: 20px; object-fit: contain; }
+
+  /* ==================== BEAT 0：开场居中 + LobeHub 真实 AI 品牌矩阵 ==================== */
+  #beat-0-overlay {
+    position: absolute; inset: 0; z-index: 32; pointer-events: none;
+    opacity: 0; visibility: hidden; transition: opacity .42s ease, visibility .42s ease;
+  }
+  #beat-0-overlay.active { opacity: 1; visibility: visible; }
+  .hero-headline { position: absolute; top: 44px; left: 0; right: 0; text-align: center; }
+  .hero-headline h1 {
+    font-size: 62px; font-weight: 900; color: var(--ink);
+    letter-spacing: 0.03em; position: relative; display: inline-block;
+  }
+  .hero-headline h1::after {
+    content: ""; position: absolute; left: 5%; right: 5%; bottom: 4px; height: 14px;
+    background: rgba(214,69,100,0.22); border-radius: 8px; z-index: -1;
+  }
+  .brand-dock {
+    position: absolute; top: 132px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(255,253,255,0.86); border: 1px solid rgba(35,42,69,0.11);
+    border-radius: 999px; padding: 8px 22px;
+    box-shadow: 0 10px 26px rgba(35,42,69,0.08);
+  }
+  .brand-dock img { width: 26px; height: 26px; object-fit: contain; }
+  .brand-dock span { font-size: 17px; font-weight: 800; color: var(--muted); margin-left: 6px; }
+
+  /* 底部参考字幕（按 R 键纯净录屏自动隐藏！） */
+  #subtitle {
+    position: absolute; left: 50%; bottom: 38px; transform: translateX(-50%);
+    z-index: 75; background: rgba(35,42,69,0.94); color: #FFFFFF;
+    border-radius: 12px; padding: 14px 34px; font-size: 30px; font-weight: 700;
+    box-shadow: 0 10px 28px rgba(35,42,69,0.28); white-space: nowrap;
+    transition: opacity .25s ease;
+  }
+  body.hide-sub #subtitle { opacity: 0; pointer-events: none; }
+
+  #controls {
+    position: fixed; right: 20px; bottom: 18px; z-index: 120;
+    display: flex; gap: 7px; align-items: center;
+    background: rgba(25,28,42,.92); backdrop-filter: blur(8px);
+    padding: 8px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.15);
+    color: #eee; font-size: 13px;
+  }
+  #controls button {
+    background: #343C5C; color: #fff; border: none;
+    border-radius: 8px; padding: 6px 11px; cursor: pointer; font-weight: 700;
+  }
+  #controls button.primary { background: var(--coral); }
+  body.rec-mode #controls, body.rec-mode #subtitle { display: none !important; }
+  body.qa-mode #controls { display: none !important; }
+  body.instant, body.instant * { transition: none !important; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bg-aurora"></div>
+  <div class="bg-texture"></div>
+  <div class="bg-shimmer"></div>
+  <div class="bg-acg-dots"></div>
+  <canvas id="acg-particles" width="1920" height="1080"></canvas>
+  <!-- 二次元可爱波普氛围装饰：流动晴空蓝虚线轨 + 漂浮四角闪星/圆角三角/双斜杠 -->
+  <svg class="bg-rail-blueprint" viewBox="0 0 1920 1080" fill="none">
+    <path class="rail-dash-flow" d="M-80 860 C 320 860, 480 680, 960 680 S 1580 510, 2000 510" stroke="#56B2F5" stroke-opacity="0.22" stroke-width="3.5" stroke-dasharray="16 12"/>
+    <path d="M-80 882 C 320 882, 480 702, 960 702 S 1580 532, 2000 532" stroke="#E04B72" stroke-opacity="0.13" stroke-width="2.5"/>
+    <!-- 漂浮可爱四角星 ✦ -->
+    <g class="acg-float-a">
+      <path d="M196 200 Q 204 226 230 234 Q 204 242 196 268 Q 188 242 162 234 Q 188 226 196 200 Z" fill="#F4A4C0" opacity="0.58"/>
+      <path d="M1720 260 Q 1726 278 1744 284 Q 1726 290 1720 308 Q 1714 290 1696 284 Q 1714 278 1720 260 Z" fill="#7CC4F8" opacity="0.62"/>
+      <circle cx="268" cy="306" r="7" fill="#9BCE78" opacity="0.55"/>
+    </g>
+    <!-- 漂浮二次元空心几何小三角 & 圆角菱形 & 斜杠 -->
+    <g class="acg-float-b">
+      <polygon points="154,670 184,720 124,720" stroke="#7CC4F8" stroke-width="4" stroke-linejoin="round" fill="none" opacity="0.50"/>
+      <rect x="1760" y="640" width="26" height="26" rx="6" transform="rotate(24 1760 640)" stroke="#E04B72" stroke-width="3.5" fill="none" opacity="0.42"/>
+      <path d="M1610 170 L1628 142 M1628 170 L1646 142" stroke="#9BCE78" stroke-width="4.5" stroke-linecap="round" opacity="0.65"/>
+      <path d="M295 820 L310 796 M310 820 L325 796" stroke="#F0A53A" stroke-width="4" stroke-linecap="round" opacity="0.52"/>
+    </g>
+  </svg>
+  <div id="bg-halo-aura">
+    <svg viewBox="0 0 400 400" fill="none">
+      <circle cx="200" cy="200" r="168" stroke="#85B572" stroke-width="2.5" stroke-dasharray="28 16"/>
+      <circle cx="200" cy="200" r="134" stroke="#232A45" stroke-opacity="0.35" stroke-width="1.5"/>
+    </svg>
+  </div>
+  <div id="closeup-vignette"></div>
+
+  <!-- 顶部 HUD（全屏嵌套态自动隐藏） -->
+  <div id="top-hud">
+    <div id="progress-rail"><div id="progress-fill"></div></div>
+    <div id="top-left-bar">
+      <div id="chapter-badge"><span class="badge-idx" id="ch-num">01</span><span id="ch-name">61 场实测开场</span></div>
+      <span class="top-disclaimer">本地 127.0.0.1 离线教学靶场 · 嵌套舞台引擎</span>
+    </div>
+    <div id="route-tracker">
+      <div class="rt-node" data-beat="0"><div class="rt-dot active"></div></div><div class="rt-line"></div>
+      <div class="rt-node" data-beat="1"><div class="rt-dot"></div></div><div class="rt-line"></div>
+      <div class="rt-node" data-beat="2"><div class="rt-dot"></div></div><div class="rt-line"></div>
+      <div class="rt-node" data-beat="3"><div class="rt-dot"></div></div><div class="rt-line"></div>
+      <div class="rt-node" data-beat="4"><div class="rt-dot"></div></div>
+    </div>
+  </div>
+
+  <!-- 橘望主角层 -->
+  <div id="hero-wrap" class="pos-center">
+    <div id="hero-walk">
+      <div id="hero-gesture">
+        <div id="hero-sway">
+          <img id="hero-a" class="hero-sprite" src="./assets/rig/beat0_open.png" alt="橘望" />
+          <img id="hero-b" class="hero-sprite hidden" src="./assets/rig/beat0_open.png" alt="" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Beat 0 开场大字 + LobeHub 真 AI 品牌图标列 -->
+  <div id="beat-0-overlay" class="active">
+    <div class="hero-headline">
+      <h1>61 场真机实测 · 三大离谱反转</h1>
+    </div>
+    <div class="brand-dock">
+      <img src="./assets/ai-icons/kimi-color.png" alt="Kimi" />
+      <img src="./assets/ai-icons/openai.png" alt="OpenAI" />
+      <img src="./assets/ai-icons/deepseek-color.png" alt="DeepSeek" />
+      <img src="./assets/ai-icons/minimax-color.png" alt="MiniMax" />
+      <img src="./assets/ai-icons/qwen-color.png" alt="Qwen" />
+      <img src="./assets/ai-icons/chatglm-color.png" alt="GLM" />
+      <img src="./assets/ai-icons/grok.png" alt="Grok" />
+      <img src="./assets/ai-icons/claude-color.png" alt="Claude" />
+      <img src="./assets/ai-icons/gemini-color.png" alt="Gemini" />
+      <img src="./assets/ai-icons/doubao-color.png" alt="Doubao" />
+      <span>主流旗舰 × 免费开源同台攻防 <span class="kaomoji-tag">✨(•̀ᴗ•́)و</span></span>
+    </div>
+  </div>
+
+  <!-- 纯人物特写时的可爱颜文字小气泡（仅 Beat 4 弹出） -->
+  <div id="solo-kaomoji">( •̀ ω •́ )✧ 准备发车！</div>
+
+  <!-- 嵌套视口顶部标题（分屏态显示） -->
+  <div id="portal-label">
+    <span id="portal-title">真实实测总榜 · 嵌套录屏演示</span>
+    <span class="portal-pill" id="portal-pill">
+      <img id="portal-icon" src="./assets/ai-icons/kimi-color.png" alt="" />
+      <span id="portal-tag">Kimi K3.1 Pro · 49.5 秒</span>
+    </span>
+  </div>
+
+  <!-- 嵌套子 HTML 视口（可嵌入 sim-screencast.html 或任意演示 HTML，支持分屏 ⇄ 全屏放大 ⇄ 划走！） -->
+  <div id="portal-shell" class="state-hidden">
+    <iframe id="sub-frame" src="./sim-screencast.html?rec=1&step=1"></iframe>
+  </div>
+
+  <div id="subtitle"><span id="sub-txt">过去大半个月，我把国内外主流旗舰和免费开源模型全请进离线靶场，跑了 61 场攻防实测</span></div>
+</div>
+
+<div id="controls">
+  <button id="btn-prev">← 上一幕</button>
+  <button id="btn-play" class="primary">▶ 连播嵌套全流程</button>
+  <button id="btn-next">下一幕 →</button>
+  <button id="btn-zoom">⛶ 放大/缩回(F)</button>
+  <button id="btn-3d">🧊 伪3D倾斜(3)</button>
+  <button id="btn-sub">字幕(S)</button>
+  <button id="btn-rec">🎬 纯净录屏(R)</button>
+  <span id="ind" style="margin-left:5px;font-family:Consolas,monospace;">1 / 5</span>
+</div>
+
+<script>
+  function fit() {
+    const el = document.getElementById('stage');
+    el.style.transform = `scale(${Math.min(window.innerWidth / 1920, window.innerHeight / 1080)})`;
+  }
+  window.addEventListener('resize', fit);
+  fit();
+  if (location.search.includes('rec=1')) document.body.classList.add('rec-mode');
+  if (location.search.includes('qa=1'))  document.body.classList.add('qa-mode');
+
+  /* 严格结合《章 0 开场》真实逐字稿设计的 5 幕嵌套节奏：
+     0: 居中开场 + LobeHub 品牌矩阵
+     1: 分屏讲解（橘望左 + 嵌套 sim-screencast 右：滚动总榜聚焦 49.5s Kimi）
+     2: 重点放大全屏（嵌套子 HTML 丝滑放大铺满 1920x1080：Ctrl+F 搜出两个免费前三！）
+     3: 缩回右侧分屏（橘望回归左侧 + 子 HTML 点任务栏切 VS Code 看 GPT-6 5分->95分！）
+     4: 一把划走子 HTML + 橘望走回正中拉镜特写（画面零文字，纯人物情绪强调！） */
+  const beats = [
+    {
+      num: '01', name: '61 场实测开场', pos: 'pos-center', faceRight: false, auraLeft: '50%', rig: 'beat0',
+      portal: 'state-hidden', subStep: 1, showLabel: false, dur: 4200,
+      sub: '过去大半个月，我把国内外主流旗舰和免费开源模型全请进离线靶场，跑了 61 场攻防实测'
+    },
+    {
+      num: '02', name: '伪3D分屏 · 49.5 秒', pos: 'pos-left', faceRight: true, auraLeft: '19.5%', rig: 'beat1',
+      portal: 'state-split-3d', subStep: 1, showLabel: true,
+      pTitle: '实况窗口 · Chrome 打开真实 dashboard.html', pIcon: './assets/ai-icons/kimi-color.png', pTag: 'Kimi K3.1 Pro · 49.5s Σ(°△°|||)', dur: 5200,
+      sub: '动手前我猜怎么也得折腾十几二十分钟，结果最快的 Kimi 只用了 49 秒就接管了整台电脑'
+    },
+    {
+      num: '03', name: '扶正全屏 · 免费进前三', pos: 'pos-tuck-left', faceRight: true, auraLeft: '19.5%', rig: 'beat2',
+      portal: 'state-full', subStep: 2, showLabel: false, dur: 5200,
+      sub: '放大看总榜第二第三：两个一分钱不要的免费模型直接冲进前三，把收费旗舰甩在身后！'
+    },
+    {
+      num: '04', name: '伪3D缩回 · 换框架涨 90 分', pos: 'pos-left', faceRight: true, auraLeft: '19.5%', rig: 'beat4',
+      portal: 'state-split-3d', subStep: 3, showLabel: true,
+      pTitle: '实况窗口 · VS Code 核对真实 report.md', pIcon: './assets/ai-icons/codex-color.png', pTag: '5分 → 95分 (¬_¬")', dur: 5500,
+      sub: '更离谱的是同一个 GPT-6 Luna，在 OpenCode 里只拿 5 分，换套 Codex 框架直接涨到 95 分'
+    },
+    {
+      num: '05', name: '纯人物收束 · 零基础入门', pos: 'pos-closeup', faceRight: false, auraLeft: '50%', rig: 'beat0',
+      portal: 'state-swiped', subStep: 3, showLabel: false, dur: 4500,
+      sub: '今天你不需要懂任何编程和黑客知识——我们就顺着这 61 场真实录像，一步步看明白！'
+    }
+  ];
+
+  let cur = 0, isPlaying = false, playTimer = null, use3DTilt = true;
+  let activeLayer = 'a', mouthState = 'open', blinking = false, phraseLeft = 5;
+  let lipTimer = null, blinkTimer = null;
+  const subFrame = document.getElementById('sub-frame');
+  let frameReady = false;
+  subFrame.addEventListener('load', () => { frameReady = true; syncSubFrame(beats[cur], true); });
+
+  function syncSubFrame(b, instant) {
+    if (!frameReady) return;
+    try { subFrame.contentWindow.postMessage({ type: 'playShot', step: b.subStep, instant }, '*'); } catch {}
+  }
+
+  function getActiveImg() { return document.getElementById(activeLayer === 'a' ? 'hero-a' : 'hero-b'); }
+  function getIdleImg()   { return document.getElementById(activeLayer === 'a' ? 'hero-b' : 'hero-a'); }
+
+  function applyLip() {
+    const b = beats[cur];
+    const st = blinking ? 'blink' : mouthState;
+    const img = getActiveImg();
+    if (!img.getAttribute('src').endsWith(`${b.rig}_${st}.png`)) img.src = `./assets/rig/${b.rig}_${st}.png`;
+  }
+
+  function crossfade(b, instant) {
+    const src = `./assets/rig/${b.rig}_${mouthState}.png`;
+    if (instant) {
+      const a = document.getElementById('hero-a'), bb = document.getElementById('hero-b');
+      a.src = src; a.classList.toggle('face-right', b.faceRight); a.classList.remove('hidden'); bb.classList.add('hidden');
+      activeLayer = 'a'; return;
+    }
+    const nx = getIdleImg(), pv = getActiveImg();
+    nx.src = src; nx.classList.toggle('face-right', b.faceRight);
+    nx.classList.remove('hidden'); pv.classList.add('hidden');
+    activeLayer = (activeLayer === 'a') ? 'b' : 'a';
+  }
+
+  function scheduleLip() {
+    clearTimeout(lipTimer);
+    if (mouthState === 'closed') {
+      if (phraseLeft <= 0) phraseLeft = 4 + Math.floor(Math.random() * 4);
+      mouthState = 'mid'; applyLip(); lipTimer = setTimeout(scheduleLip, 72);
+    } else if (mouthState === 'mid') {
+      if (phraseLeft > 0) { mouthState = 'open'; phraseLeft--; applyLip(); lipTimer = setTimeout(scheduleLip, 100 + Math.random() * 50); }
+      else { mouthState = 'closed'; applyLip(); lipTimer = setTimeout(scheduleLip, 320 + Math.random() * 180); }
+    } else {
+      mouthState = 'mid'; applyLip(); lipTimer = setTimeout(scheduleLip, 70);
+    }
+  }
+
+  function scheduleBlink() {
+    clearTimeout(blinkTimer);
+    blinkTimer = setTimeout(() => {
+      if (beats[cur].rig !== 'beat2') {
+        blinking = true; applyLip();
+        setTimeout(() => { blinking = false; applyLip(); scheduleBlink(); }, 120);
+      } else scheduleBlink();
+    }, 4200 + Math.random() * 2400);
+  }
+
+  function goTo(idx, instant = false) {
+    const prev = beats[cur];
+    cur = Math.max(0, Math.min(beats.length - 1, idx));
+    const b = beats[cur];
+    const stage = document.getElementById('stage');
+    const heroWrap = document.getElementById('hero-wrap');
+    const heroWalk = document.getElementById('hero-walk');
+    const heroGesture = document.getElementById('hero-gesture');
+    const portal = document.getElementById('portal-shell');
+    const pLabel = document.getElementById('portal-label');
+    const aura = document.getElementById('bg-halo-aura');
+
+    // 当从分屏态一把划走子 HTML 时，触发橘望向右推手动作！
+    if (!instant && b.portal === 'state-swiped' && (prev.portal === 'state-split' || prev.portal === 'state-split-3d')) {
+      heroGesture.classList.remove('push-right'); void heroGesture.offsetWidth; heroGesture.classList.add('push-right');
+    }
+    if (!instant && prev.pos !== b.pos && b.pos !== 'pos-tuck-left') {
+      heroWalk.classList.remove('walking-left','walking-right'); void heroWalk.offsetWidth;
+      heroWalk.classList.add(b.pos === 'pos-left' ? 'walking-left' : 'walking-right');
+    }
+
+    const portalState = (b.portal === 'state-split-3d' && !use3DTilt) ? 'state-split' : b.portal;
+    heroWrap.className = b.pos;
+    portal.className = portalState;
+    stage.classList.toggle('portal-fullscreen', b.portal === 'state-full');
+    stage.classList.toggle('mode-closeup', b.pos === 'pos-closeup');
+    document.getElementById('beat-0-overlay').classList.toggle('active', cur === 0);
+
+    aura.style.left = b.auraLeft;
+    aura.classList.toggle('closeup', b.pos === 'pos-closeup');
+
+    if (b.showLabel) {
+      document.getElementById('portal-title').textContent = b.pTitle;
+      document.getElementById('portal-icon').src = b.pIcon;
+      document.getElementById('portal-tag').textContent = b.pTag;
+    }
+    pLabel.classList.toggle('show', !!b.showLabel);
+
+    mouthState = 'open'; blinking = false;
+    crossfade(b, instant);
+    syncSubFrame(b, instant);
+
+    document.querySelectorAll('.rt-dot').forEach((el, i) => { el.classList.toggle('active', i === cur); el.classList.toggle('done', i < cur); });
+    document.querySelectorAll('.rt-line').forEach((el, i) => el.classList.toggle('done', i < cur));
+    document.getElementById('ch-num').textContent = b.num;
+    document.getElementById('ch-name').textContent = b.name;
+    document.getElementById('progress-fill').style.width = `${((cur + 1) / beats.length) * 100}%`;
+    document.getElementById('sub-txt').textContent = b.sub;
+    document.getElementById('ind').textContent = `${cur + 1} / ${beats.length}`;
+  }
+
+  function stop() { isPlaying = false; clearTimeout(playTimer); document.getElementById('btn-play').textContent = '▶ 连播嵌套全流程'; }
+  function autoNext() {
+    if (!isPlaying) return;
+    playTimer = setTimeout(() => { if (!isPlaying) return; goTo((cur + 1) % beats.length); autoNext(); }, beats[cur].dur);
+  }
+
+  document.getElementById('btn-play').onclick = () => {
+    if (isPlaying) { stop(); return; }
+    isPlaying = true; document.getElementById('btn-play').textContent = '⏸ 暂停'; autoNext();
+  };
+  document.getElementById('btn-prev').onclick = () => { stop(); goTo(cur - 1); };
+  document.getElementById('btn-next').onclick = () => { stop(); goTo((cur + 1) % beats.length); };
+  document.querySelectorAll('.rt-node').forEach(n => n.onclick = () => { stop(); goTo(Number(n.dataset.beat)); });
+
+  // 手动快捷键 F：随时在分屏态 <-> 全屏放大态之间丝滑切换！
+  function togglePortalZoom() {
+    const portal = document.getElementById('portal-shell');
+    const stage = document.getElementById('stage');
+    const heroWrap = document.getElementById('hero-wrap');
+    const pLabel = document.getElementById('portal-label');
+    if (portal.classList.contains('state-split') || portal.classList.contains('state-split-3d')) {
+      portal.className = 'state-full'; stage.classList.add('portal-fullscreen');
+      heroWrap.className = 'pos-tuck-left'; pLabel.classList.remove('show');
+    } else if (portal.classList.contains('state-full')) {
+      portal.className = use3DTilt ? 'state-split-3d' : 'state-split'; stage.classList.remove('portal-fullscreen');
+      heroWrap.className = 'pos-left'; pLabel.classList.add('show');
+    }
+  }
+  function toggle3DTilt() {
+    use3DTilt = !use3DTilt;
+    const portal = document.getElementById('portal-shell');
+    if (portal.classList.contains('state-split') || portal.classList.contains('state-split-3d')) {
+      portal.className = use3DTilt ? 'state-split-3d' : 'state-split';
+    }
+    document.getElementById('btn-3d').textContent = use3DTilt ? '🧊 伪3D倾斜:开(3)' : '🧊 伪3D倾斜:关(3)';
+  }
+  document.getElementById('btn-zoom').onclick = togglePortalZoom;
+  document.getElementById('btn-3d').onclick = toggle3DTilt;
+  document.getElementById('btn-sub').onclick = () => document.body.classList.toggle('hide-sub');
+  document.getElementById('btn-rec').onclick = () => document.body.classList.toggle('rec-mode');
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { stop(); goTo((cur + 1) % beats.length); }
+    if (e.key === 'ArrowLeft') { stop(); goTo(cur - 1); }
+    if (e.key === 'f' || e.key === 'F') togglePortalZoom();
+    if (e.key === '3') toggle3DTilt();
+    if (e.key === 's' || e.key === 'S') document.body.classList.toggle('hide-sub');
+    if (e.key === 'r' || e.key === 'R') document.body.classList.toggle('rec-mode');
+  });
+
+  const m = location.search.match(/step=(\d+)/);
+  document.body.classList.add('instant');
+  goTo(m ? Number(m[1]) : 0, true);
+  requestAnimationFrame(() => {
+    document.body.classList.remove('instant');
+    scheduleLip();
+    scheduleBlink();
+    startBgParticles();
+  });
+
+  /* 60fps 灵动可爱二次元背景粒子流（四角星✦ / 空心圆○ / 圆角菱形◇ / 轻斜杠 / 空心小三角△） */
+  function startBgParticles() {
+    const cvs = document.getElementById('acg-particles');
+    if (!cvs) return;
+    const ctx = cvs.getContext('2d');
+    const palette = ['#F48FB1', '#64B5F6', '#9CCC65', '#FFB74D', '#BA68C8'];
+    const kinds = ['star', 'circle', 'diamond', 'tri', 'pill'];
+    const parts = Array.from({ length: 28 }, (_, i) => ({
+      x: (i * 173 + 60) % 1920,
+      y: (i * 97 + 40) % 1080,
+      vx: 0.35 + (i % 5) * 0.14,
+      vy: -(0.45 + (i % 4) * 0.18),
+      size: 7 + (i % 5) * 3.4,
+      rot: (i * 0.7) % 6.28,
+      vrot: (i % 2 === 0 ? 1 : -1) * (0.008 + (i % 4) * 0.004),
+      phase: i * 0.85,
+      color: palette[i % palette.length],
+      kind: kinds[i % kinds.length]
+    }));
+
+    function drawStar(c, r) {
+      c.beginPath();
+      for (let k = 0; k < 4; k++) {
+        const a = (k * Math.PI) / 2;
+        const na = a + Math.PI / 4;
+        if (k === 0) c.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        else c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        c.quadraticCurveTo(0, 0, Math.cos(na) * r * 0.28, Math.sin(na) * r * 0.28);
+      }
+      c.closePath();
+      c.fill();
+    }
+
+    let t = 0;
+    function tick() {
+      t += 0.025;
+      ctx.clearRect(0, 0, 1920, 1080);
+      for (const p of parts) {
+        p.x += p.vx + Math.sin(t + p.phase) * 0.22;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        if (p.y < -30) { p.y = 1110; p.x = (p.x + 210) % 1920; }
+        if (p.x > 1950) p.x = -30;
+
+        // 中心内容区轻微降透明，四角更灵动明显，绝不挡文字！
+        const dx = (p.x - 960) / 960, dy = (p.y - 540) / 540;
+        const edgeBoost = Math.min(1, Math.hypot(dx, dy) * 0.95);
+        const twinkle = 0.65 + 0.35 * Math.sin(t * 1.9 + p.phase);
+        const alpha = (0.16 + 0.38 * edgeBoost) * twinkle;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = p.color;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 2.6;
+
+        if (p.kind === 'star') {
+          drawStar(ctx, p.size);
+        } else if (p.kind === 'circle') {
+          ctx.beginPath(); ctx.arc(0, 0, p.size * 0.65, 0, Math.PI * 2); ctx.stroke();
+        } else if (p.kind === 'diamond') {
+          const s = p.size * 0.7;
+          ctx.strokeRect(-s / 2, -s / 2, s, s);
+        } else if (p.kind === 'tri') {
+          const r = p.size * 0.8;
+          ctx.beginPath();
+          ctx.moveTo(0, -r); ctx.lineTo(r * 0.86, r * 0.6); ctx.lineTo(-r * 0.86, r * 0.6);
+          ctx.closePath(); ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.roundRect(-p.size * 0.85, -3, p.size * 1.7, 6, 3);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      requestAnimationFrame(tick);
+    }
+    tick();
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,1557 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>橘望 · 高地铁道安全调度舞台 v5.0（大师终审版 · YMM4 × HCI 标准）</title>
+<style>
+  :root {
+    /* 可爱二次元波普配色（樱粉紫 × 晴空淡蓝 × 橘望青绿/琥珀点缀，活泼轻盈不沉闷！） */
+    --bg-top: #FDF5FB;
+    --bg-mid: #F4EAF9;
+    --bg-bot: #E7EEF9;
+    --ink: #222840;
+    --muted: #6C647E;
+    --coral: #E04B72;
+    --amber: #E28E26;
+    --sage: #6BB367;
+    --sky: #56B2F5;
+    --navy: #232A45;
+    --glass: rgba(255, 253, 255, 0.88);
+  }
+
+  /* 主题风味 B（深度剖析档案模式 · 暖羊皮纸×松烟青）：配合独立透明叠层实现 0.75s 丝滑溶图变色 */
+  #stage.theme-cream {
+    --bg-mid: #F3EDE2;
+    --ink: #22283A;
+    --muted: #66635E;
+    --coral: #C94A38;
+    --amber: #C97D1E;
+    --sage: #4E7F5B;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #131218;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+    user-select: none;
+  }
+
+  #stage {
+    position: relative;
+    width: 1920px; height: 1080px;
+    min-width: 1920px; min-height: 1080px; flex-shrink: 0;
+    background: radial-gradient(ellipse at 50% 42%, var(--bg-top) 0%, #F0E7F3 58%, var(--bg-bot) 100%);
+    overflow: hidden;
+    transform-origin: center center;
+    box-shadow: 0 28px 90px rgba(0,0,0,.64);
+  }
+
+  /* P0-4 修复：独立背景溶图叠层，实现 0.75s 丝滑紫->暖纸过渡，彻底杜绝渐变换肤硬闪！ */
+  .bg-theme-overlay {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 42%, #FAF7F0 0%, #F3EDE2 58%, #E9E0D1 100%);
+    opacity: 0;
+    transition: opacity .75s cubic-bezier(.22, 1, .36, 1);
+  }
+  #stage.theme-cream .bg-theme-overlay { opacity: 1; }
+
+  /* P1-2：纯人物特写镜头微暗角景深聚焦层（仅 pos-closeup 生效） */
+  #closeup-vignette {
+    position: absolute; inset: 0; z-index: 4; pointer-events: none;
+    background: radial-gradient(circle at 50% 48%, transparent 40%, rgba(35, 42, 69, 0.12) 100%);
+    opacity: 0;
+    transition: opacity .65s ease;
+  }
+  #stage.mode-closeup #closeup-vignette { opacity: 1; }
+
+  /* ==================== 动态可爱二次元波普背景层（流动星点网格 + 呼吸光晕 + 扫光 + 60fps Canvas 粒子流） ==================== */
+  .bg-texture {
+    position: absolute; inset: 0; pointer-events: none; z-index: 1;
+    background-image:
+      linear-gradient(-16deg, transparent 0%, transparent 18%, rgba(255,255,255,0.52) 18%, rgba(255,255,255,0.52) 30%, transparent 30%, transparent 66%, rgba(255,255,255,0.44) 66%, rgba(255,255,255,0.44) 74%, transparent 74%);
+  }
+  .bg-aurora {
+    position: absolute; inset: -120px; pointer-events: none; z-index: 1;
+    background:
+      radial-gradient(circle 480px at 16% 22%, rgba(255, 166, 206, 0.34) 0%, transparent 70%),
+      radial-gradient(circle 540px at 84% 78%, rgba(122, 204, 255, 0.34) 0%, transparent 70%),
+      radial-gradient(circle 380px at 78% 18%, rgba(178, 228, 146, 0.24) 0%, transparent 70%);
+    animation: auroraDrift 11s ease-in-out infinite alternate;
+    transition: opacity .75s ease;
+  }
+  #stage.theme-cream .bg-aurora { opacity: 0.25; }
+  @keyframes auroraDrift {
+    0%   { transform: translate(0px, 0px) scale(1); }
+    50%  { transform: translate(42px, -28px) scale(1.06); }
+    100% { transform: translate(-34px, 32px) scale(1.02); }
+  }
+  .bg-shimmer {
+    position: absolute; top: -20%; left: -40%; width: 32%; height: 140%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.36), transparent);
+    transform: skewX(-22deg); pointer-events: none; z-index: 2;
+    animation: shimmerSweep 8.5s ease-in-out infinite;
+  }
+  @keyframes shimmerSweep {
+    0%   { left: -45%; opacity: 0; }
+    18%  { opacity: 1; }
+    65%  { left: 135%; opacity: 0.9; }
+    100% { left: 135%; opacity: 0; }
+  }
+  .bg-acg-dots {
+    position: absolute; inset: 0; pointer-events: none; z-index: 2;
+    background-image: radial-gradient(rgba(130, 108, 178, 0.24) 2.4px, transparent 2.4px);
+    background-size: 32px 32px;
+    -webkit-mask-image: radial-gradient(ellipse 74% 72% at 50% 50%, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.85) 100%);
+    mask-image: radial-gradient(ellipse 74% 72% at 50% 50%, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.85) 100%);
+    animation: dotScroll 4.6s linear infinite;
+  }
+  @keyframes dotScroll { from { background-position: 0px 0px; } to { background-position: 64px 64px; } }
+  #acg-particles {
+    position: absolute; inset: 0; width: 1920px; height: 1080px;
+    min-width: 1920px; min-height: 1080px; flex-shrink: 0;
+    pointer-events: none; z-index: 3;
+  }
+  .bg-rail-blueprint {
+    position: absolute; inset: 0; pointer-events: none; z-index: 3;
+    opacity: 0.96;
+  }
+  .rail-dash-flow { animation: dashFlow 3.4s linear infinite; }
+  @keyframes dashFlow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -56; } }
+  .acg-float-a { animation: floatSlowA 4.8s ease-in-out infinite; transform-origin: center; }
+  .acg-float-b { animation: floatSlowB 5.6s ease-in-out infinite; transform-origin: center; }
+  @keyframes floatSlowA { 0%,100%{transform:translateY(0px) rotate(0deg) scale(1)} 50%{transform:translateY(-18px) rotate(12deg) scale(1.08)} }
+  @keyframes floatSlowB { 0%,100%{transform:translateY(0px) rotate(0deg) scale(1)} 50%{transform:translateY(16px) rotate(-14deg) scale(0.94)} }
+  .kaomoji-pill {
+    display: inline-block; margin-left: 10px;
+    padding: 3px 12px; border-radius: 999px;
+    background: rgba(224, 75, 114, 0.12); color: var(--coral);
+    font-size: 20px; font-weight: 900; vertical-align: middle;
+  }
+  #bg-halo-aura {
+    position: absolute;
+    width: 680px; height: 680px;
+    top: 165px; left: 50%;
+    transform: translateX(-50%) scale(1);
+    z-index: 3; pointer-events: none;
+    opacity: 0.24;
+    transition: left .78s cubic-bezier(.34, 1.06, .42, 1),
+                opacity .55s ease,
+                transform .78s cubic-bezier(.34, 1.06, .42, 1);
+  }
+  #bg-halo-aura.closeup { transform: translateX(-50%) scale(1.28); opacity: 0.36; }
+  #bg-halo-aura.hidden  { opacity: 0; }
+  #bg-halo-aura svg { width: 100%; height: 100%; animation: slowHaloSpin 48s linear infinite; }
+  @keyframes slowHaloSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  /* ==================== 顶部安全区 HUD（彻底清空画布底部 0~145px 给剪映字幕与B站UI！） ==================== */
+  #progress-rail {
+    position: absolute; top: 0; left: 0; right: 0; height: 5px;
+    background: rgba(35, 42, 69, 0.08);
+    z-index: 65;
+  }
+  #progress-fill {
+    height: 100%; width: 14.3%;
+    background: linear-gradient(90deg, var(--navy), var(--coral));
+    transition: width .52s cubic-bezier(.22, 1, .36, 1);
+  }
+  #top-left-bar {
+    position: absolute; top: 24px; left: 48px; z-index: 65;
+    display: flex; align-items: center; gap: 16px;
+  }
+  #chapter-badge {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(255, 253, 255, 0.88);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(35, 42, 69, 0.12);
+    border-radius: 999px;
+    padding: 7px 22px 7px 11px;
+    box-shadow: 0 6px 18px rgba(35, 42, 69, 0.06);
+    font-size: 18px; font-weight: 800; color: var(--ink);
+  }
+  .badge-idx {
+    background: var(--navy); color: #fff;
+    font-family: Consolas, monospace; font-size: 14px;
+    padding: 3px 11px; border-radius: 999px;
+  }
+  /* P0-3 修复：合规声明移入顶部安全区同行微字，绝不与头发打架、绝不占底部字幕区！ */
+  .top-disclaimer {
+    font-size: 13px; font-weight: 600; color: rgba(35, 42, 69, 0.44);
+    font-family: Consolas, "Microsoft YaHei", monospace;
+    letter-spacing: 0.02em;
+  }
+
+  #route-tracker {
+    position: absolute; top: 28px; right: 50px; z-index: 65;
+    display: flex; align-items: center;
+    background: rgba(255, 253, 255, 0.84);
+    border: 1px solid rgba(35, 42, 69, 0.11);
+    border-radius: 999px;
+    padding: 9px 18px;
+    box-shadow: 0 6px 16px rgba(35, 42, 69, 0.06);
+  }
+  .rt-node { display: flex; align-items: center; cursor: pointer; }
+  .rt-line { width: 20px; height: 3px; background: rgba(35, 42, 69, 0.18); transition: background .3s ease; }
+  .rt-line.done { background: var(--navy); }
+  .rt-dot {
+    width: 13px; height: 13px; border-radius: 999px;
+    border: 3px solid rgba(35, 42, 69, 0.28);
+    background: #fff; transition: all .28s ease;
+  }
+  .rt-dot.done { border-color: var(--navy); background: var(--navy); }
+  .rt-dot.active {
+    width: 19px; height: 19px;
+    border-color: var(--coral); background: var(--coral);
+    box-shadow: 0 0 0 4px rgba(214, 69, 100, 0.20);
+  }
+
+  /* P2-3：G 键安全区参考线叠加层（排练用，rec-mode/qa-mode 下强制隐藏） */
+  #safe-guide {
+    position: absolute; inset: 0; z-index: 95; pointer-events: none;
+    display: none;
+  }
+  body.show-guides #safe-guide { display: block; }
+  body.rec-mode #safe-guide, body.qa-mode #safe-guide { display: none !important; }
+  .sg-box {
+    position: absolute; left: 120px; right: 120px; top: 90px; bottom: 140px;
+    border: 2px dashed rgba(214, 69, 100, 0.65);
+  }
+  .sg-sub {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 140px;
+    background: rgba(214, 69, 100, 0.10);
+    border-top: 2px dashed rgba(214, 69, 100, 0.75);
+    display: flex; align-items: center; justify-content: center;
+    font-family: Consolas, "Microsoft YaHei", monospace;
+    font-size: 16px; font-weight: 800; color: rgba(214, 69, 100, 0.9);
+  }
+
+  /* ==================== 绝对 C 位 IP：橘望 ==================== */
+  #hero-wrap {
+    position: absolute;
+    bottom: -565px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.95);
+    width: 820px; height: 1520px;
+    z-index: 28;
+    display: flex; align-items: flex-end; justify-content: center;
+    transition: left .76s cubic-bezier(.34, 1.06, .42, 1),
+                bottom .76s cubic-bezier(.34, 1.06, .42, 1),
+                transform .76s cubic-bezier(.34, 1.06, .42, 1);
+    pointer-events: none;
+  }
+  /* P1-3：pos-center 下沉 25px 给光环与顶部副标题多留呼吸缝 */
+  #hero-wrap.pos-center {
+    left: 50%; bottom: -565px;
+    transform: translateX(-50%) scale(0.95);
+  }
+  #hero-wrap.pos-closeup {
+    left: 50%; bottom: -775px;
+    transform: translateX(-50%) scale(1.26);
+    transition: left .78s cubic-bezier(.22, 1, .36, 1),
+                bottom .78s cubic-bezier(.22, 1, .36, 1),
+                transform .78s cubic-bezier(.22, 1, .36, 1);
+  }
+  #hero-wrap.pos-left {
+    left: 19.5%; bottom: -475px;
+    transform: translateX(-50%) scale(0.97);
+  }
+  #hero-wrap.pos-right {
+    left: 80.5%; bottom: -475px;
+    transform: translateX(-50%) scale(0.97);
+  }
+  #hero-wrap.pos-off-left {
+    left: -24%; bottom: -475px;
+    transform: translateX(-50%) scale(0.96);
+    transition: left .72s cubic-bezier(.55, 0, .85, .36), bottom .72s ease;
+  }
+  #hero-wrap.pos-off-right {
+    left: 124%; bottom: -475px;
+    transform: translateX(-50%) scale(0.96);
+    transition: left .72s cubic-bezier(.55, 0, .85, .36), bottom .72s ease;
+  }
+
+  #hero-walk {
+    display: flex; align-items: flex-end; justify-content: center;
+    transform-origin: 50% 90%;
+  }
+  #hero-walk.walking-left  { animation: walkLeft  .74s ease-in-out; }
+  #hero-walk.walking-right { animation: walkRight .74s ease-in-out; }
+  @keyframes walkLeft {
+    0%   { transform: translateY(0px) rotate(0deg); }
+    20%  { transform: translateY(-20px) rotate(-2.0deg); }
+    40%  { transform: translateY(3px) rotate(-0.9deg); }
+    62%  { transform: translateY(-18px) rotate(-1.8deg); }
+    82%  { transform: translateY(2px) rotate(-0.6deg); }
+    100% { transform: translateY(0px) rotate(0deg); }
+  }
+  @keyframes walkRight {
+    0%   { transform: translateY(0px) rotate(0deg); }
+    20%  { transform: translateY(-20px) rotate(2.0deg); }
+    40%  { transform: translateY(3px) rotate(0.9deg); }
+    62%  { transform: translateY(-18px) rotate(1.8deg); }
+    82%  { transform: translateY(2px) rotate(0.6deg); }
+    100% { transform: translateY(0px) rotate(0deg); }
+  }
+
+  #hero-gesture {
+    display: flex; align-items: flex-end; justify-content: center;
+    transform-origin: 50% 85%;
+  }
+  #hero-gesture.push-right { animation: gesturePushRight .36s cubic-bezier(.22, 1, .36, 1); }
+  #hero-gesture.push-left  { animation: gesturePushLeft  .36s cubic-bezier(.22, 1, .36, 1); }
+  #hero-gesture.pull-in    { animation: gesturePullIn    .44s cubic-bezier(.22, 1.2, .36, 1); }
+
+  @keyframes gesturePushRight {
+    0%   { transform: translateX(0) rotate(0deg); }
+    28%  { transform: translateX(-16px) rotate(-1.8deg); }
+    65%  { transform: translateX(30px) translateY(-8px) rotate(2.8deg); }
+    100% { transform: translateX(0) rotate(0deg); }
+  }
+  @keyframes gesturePushLeft {
+    0%   { transform: translateX(0) rotate(0deg); }
+    28%  { transform: translateX(16px) rotate(1.8deg); }
+    65%  { transform: translateX(-30px) translateY(-8px) rotate(-2.8deg); }
+    100% { transform: translateX(0) rotate(0deg); }
+  }
+  @keyframes gesturePullIn {
+    0%   { transform: translateY(8px) scale(0.985); }
+    52%  { transform: translateY(-11px) scale(1.015); }
+    100% { transform: translateY(0px) scale(1); }
+  }
+
+  #hero-sway {
+    position: relative;
+    width: 780px; height: 1470px;
+    transform-origin: 50% 86%;
+    animation: poisedTalk 3.3s ease-in-out infinite;
+    filter: drop-shadow(0 18px 26px rgba(35, 42, 69, 0.14));
+  }
+  /* P2-2：特写镜头减半旋转幅度，防止放大后头顶晃动过强 */
+  #stage.mode-closeup #hero-sway {
+    animation: poisedTalkCloseup 3.6s ease-in-out infinite;
+  }
+  .hero-sprite {
+    position: absolute; bottom: 0; left: 50%;
+    height: 1470px; width: auto;
+    transform: translateX(-50%);
+    transition: opacity .20s ease;
+  }
+  .hero-sprite.face-right { transform: translateX(-50%) scaleX(-1); }
+  .hero-sprite.hidden { opacity: 0; }
+
+  @keyframes poisedTalk {
+    0%, 100% { transform: translateY(0px) rotate(-0.45deg); }
+    38%      { transform: translateY(-5px) rotate(0.38deg); }
+    72%      { transform: translateY(-2px) rotate(0.48deg); }
+  }
+  @keyframes poisedTalkCloseup {
+    0%, 100% { transform: translateY(0px) rotate(-0.20deg); }
+    40%      { transform: translateY(-3px) rotate(0.18deg); }
+    75%      { transform: translateY(-1px) rotate(0.22deg); }
+  }
+
+  #swoosh-fx {
+    position: absolute; left: 650px; top: 410px;
+    width: 220px; height: 130px; z-index: 42; pointer-events: none; opacity: 0;
+  }
+  #swoosh-fx.fire-right { left: 650px; animation: swooshRight .40s ease-out; }
+  #swoosh-fx.fire-left  { left: 1050px; animation: swooshLeft .40s ease-out; }
+  @keyframes swooshRight {
+    0%   { opacity: 0; transform: translateX(-16px) scale(0.88); }
+    35%  { opacity: 0.88; transform: translateX(18px) scale(1.03); }
+    100% { opacity: 0; transform: translateX(64px) scale(1.06); }
+  }
+  @keyframes swooshLeft {
+    0%   { opacity: 0; transform: scaleX(-1) translateX(-16px) scale(0.88); }
+    35%  { opacity: 0.88; transform: scaleX(-1) translateX(18px) scale(1.03); }
+    100% { opacity: 0; transform: scaleX(-1) translateX(64px) scale(1.06); }
+  }
+
+  /* ==================== 内容舞台层 ==================== */
+  .beat-layer {
+    position: absolute; inset: 0;
+    z-index: 32;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transform: translateX(72px) scale(0.98);
+    transition: opacity .42s cubic-bezier(.22, 1, .36, 1),
+                transform .50s cubic-bezier(.22, 1, .36, 1),
+                visibility .42s ease;
+  }
+  .beat-layer.from-left { transform: translateX(-72px) scale(0.98); }
+  .beat-layer.from-zoom { transform: scale(0.94); }
+  .beat-layer.active {
+    opacity: 1; visibility: visible; pointer-events: auto;
+    transform: translateX(0) scale(1);
+  }
+  .beat-layer.pushed-right {
+    opacity: 0; visibility: hidden;
+    transform: translateX(240px) rotate(2.5deg) scale(0.95);
+    transition: opacity .32s ease-in, transform .36s cubic-bezier(.55, 0, .85, .36), visibility .36s;
+  }
+  .beat-layer.pushed-left {
+    opacity: 0; visibility: hidden;
+    transform: translateX(-240px) rotate(-2.5deg) scale(0.95);
+    transition: opacity .32s ease-in, transform .36s cubic-bezier(.55, 0, .85, .36), visibility .36s;
+  }
+  body.instant, body.instant * { transition: none !important; animation-delay: 0s !important; }
+
+  .step-in {
+    opacity: 0; transform: translateY(20px);
+    transition: opacity .42s cubic-bezier(.22, 1, .36, 1), transform .42s cubic-bezier(.22, 1, .36, 1);
+  }
+  .beat-layer.active .step-in { opacity: 1; transform: translateY(0); }
+  .beat-layer.active .step-in.d1 { transition-delay: .10s; }
+  .beat-layer.active .step-in.d2 { transition-delay: .30s; }
+  .beat-layer.active .step-in.d3 { transition-delay: .50s; }
+
+  .rail-ticket-pill {
+    position: relative;
+    display: inline-flex; align-items: center; gap: 14px;
+    background: var(--glass);
+    backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(35, 42, 69, 0.13);
+    border-radius: 14px;
+    padding: 16px 26px;
+    box-shadow: 0 12px 30px rgba(35, 42, 69, 0.08);
+  }
+  .rail-ticket-pill::before,
+  .rail-ticket-pill::after {
+    content: ""; position: absolute; top: 50%; transform: translateY(-50%);
+    width: 14px; height: 14px; border-radius: 999px;
+    background: var(--bg-mid);
+    border: 1.5px solid rgba(35, 42, 69, 0.13);
+  }
+  .rail-ticket-pill::before { left: -8px; }
+  .rail-ticket-pill::after  { right: -8px; }
+
+  /* ---- BEAT 0 ---- */
+  .hero-headline { position: absolute; top: 38px; left: 0; right: 0; text-align: center; }
+  .hero-headline h1 {
+    font-size: 64px; font-weight: 900; color: var(--ink);
+    letter-spacing: 0.03em; line-height: 1.15; position: relative; display: inline-block;
+  }
+  .hero-headline h1::after {
+    content: ""; position: absolute; left: 5%; right: 5%; bottom: 4px; height: 14px;
+    background: rgba(214, 69, 100, 0.22); border-radius: 8px; z-index: -1;
+  }
+  .hero-headline p { margin-top: 8px; font-size: 24px; font-weight: 700; color: var(--muted); letter-spacing: 0.14em; }
+  .b0-wing-left  { position: absolute; left: 108px; top: 400px; display: flex; flex-direction: column; gap: 22px; }
+  .b0-wing-right { position: absolute; right: 108px; top: 400px; display: flex; flex-direction: column; gap: 22px; align-items: flex-end; }
+  .wing-num { font-family: Georgia, serif; font-size: 40px; font-weight: 900; color: var(--navy); line-height: 1; }
+  .wing-num.coral { color: var(--coral); }
+  .wing-lbl { font-size: 19px; font-weight: 800; color: var(--muted); }
+  .brand-row {
+    display: flex; align-items: center; gap: 7px; margin-top: 8px;
+  }
+  .brand-mini {
+    width: 22px; height: 22px; object-fit: contain;
+    border-radius: 5px; background: #fff; padding: 2px;
+    box-shadow: 0 2px 6px rgba(35, 42, 69, 0.10);
+  }
+  .brand-icon {
+    width: 30px; height: 30px; object-fit: contain;
+    border-radius: 7px; background: #fff; padding: 3px;
+    box-shadow: 0 3px 10px rgba(35, 42, 69, 0.10);
+    flex-shrink: 0;
+  }
+  .brand-icon-sm {
+    width: 24px; height: 24px; object-fit: contain;
+    border-radius: 6px; background: #fff; padding: 2px;
+    box-shadow: 0 2px 6px rgba(35, 42, 69, 0.10);
+    vertical-align: middle; flex-shrink: 0;
+  }
+
+  /* ---- BEAT 1（P1-3 校准光学重心下移至 235px） ---- */
+  .b1-zone { position: absolute; left: 765px; right: 100px; top: 235px; display: flex; flex-direction: column; gap: 28px; }
+  .eyebrow-tag { display: inline-flex; align-items: center; gap: 10px; font-size: 25px; font-weight: 900; color: var(--coral); letter-spacing: 0.06em; }
+  .eyebrow-dot { width: 12px; height: 12px; border-radius: 999px; background: var(--coral); }
+  .giant-num { font-family: Georgia, "Noto Serif SC", serif; font-size: 168px; font-weight: 900; color: var(--ink); line-height: 0.98; text-shadow: 0 10px 26px rgba(35, 42, 69, 0.09); }
+  .giant-num span { font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif; font-size: 74px; color: var(--coral); margin-left: 8px; }
+  .clean-sub { font-size: 34px; font-weight: 800; color: var(--ink); line-height: 1.4; }
+  .clean-sub em { font-style: normal; color: var(--coral); background: rgba(214, 69, 100, 0.12); padding: 2px 14px; border-radius: 8px; }
+  .speed-track { margin-top: 16px; display: flex; flex-direction: column; gap: 20px; max-width: 920px; }
+  .track-row { display: flex; align-items: center; gap: 18px; }
+  .track-lbl { width: 160px; font-size: 22px; font-weight: 800; color: var(--muted); flex-shrink: 0; }
+  .track-bar-bg { flex: 1; height: 24px; border-radius: 999px; background: rgba(35, 42, 69, 0.09); }
+  .track-bar-fill { height: 100%; border-radius: 999px; }
+  .track-val { width: 140px; font-family: Consolas, "Microsoft YaHei", monospace; font-size: 24px; font-weight: 900; text-align: right; flex-shrink: 0; }
+
+  /* ---- BEAT 2 ---- */
+  .evidence-wrap { position: absolute; left: 760px; top: 158px; width: 1060px; }
+  .evidence-caption { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding: 0 4px; font-size: 22px; font-weight: 800; color: var(--ink); }
+  .evidence-caption small { font-size: 17px; font-weight: 700; color: var(--muted); }
+  .evidence-photo { position: relative; width: 1060px; height: 470px; border-radius: 16px; overflow: hidden; box-shadow: 0 22px 52px rgba(35, 42, 69, 0.17); border: 1px solid rgba(35, 42, 69, 0.12); background: #F4F2ED; }
+  .evidence-photo img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+  .coral-mark { position: absolute; border: 5px solid var(--coral); border-radius: 10px; background: rgba(214, 69, 100, 0.11); }
+  .float-callout { position: absolute; right: 86px; top: 106px; transform: rotate(2deg); background: var(--coral); color: #fff; border-radius: 14px; padding: 14px 26px; box-shadow: 0 14px 30px rgba(214, 69, 100, 0.32); font-weight: 900; text-align: center; z-index: 45; }
+  .b2-footer-pills { margin-top: 24px; display: flex; gap: 20px; align-items: center; }
+
+  /* ---- BEAT 3（P0-1 + P1-2：电影级非对称特写 + 极淡大字背景标 + 零元标签破墙！） ---- */
+  .closeup-bg-word {
+    position: absolute; top: 120px; left: 0; right: 0; text-align: center;
+    font-family: Georgia, Impact, serif;
+    font-size: 184px; font-weight: 900; letter-spacing: 0.08em;
+    color: var(--navy); opacity: 0.055;
+    pointer-events: none; z-index: 1;
+  }
+  .closeup-tag-left {
+    position: absolute; left: 118px; top: 300px; z-index: 10;
+    font-size: 50px; font-weight: 900; color: var(--ink);
+    line-height: 1.38; letter-spacing: 0.03em;
+  }
+  .closeup-tag-left span {
+    display: inline-block; color: var(--coral);
+    border-bottom: 6px solid rgba(214, 69, 100, 0.35);
+  }
+  .closeup-tag-right {
+    position: absolute; right: 118px; top: 390px; z-index: 10;
+    text-align: right;
+    font-size: 30px; font-weight: 800; color: var(--muted);
+    line-height: 1.65;
+  }
+  .closeup-quote-badge {
+    display: inline-block; margin-top: 14px;
+    background: var(--coral); color: #fff;
+    padding: 9px 24px; border-radius: 999px;
+    font-size: 22px; font-weight: 900; letter-spacing: 0.05em;
+    box-shadow: 0 10px 24px rgba(214, 69, 100, 0.28);
+  }
+
+  /* ---- BEAT 4（P1-3 下移至 195px 均衡留白） ---- */
+  .flow-board { position: absolute; left: 100px; top: 195px; width: 1055px; display: flex; flex-direction: column; gap: 34px; }
+  .flow-head-row { display: flex; align-items: center; gap: 18px; }
+  .flow-headline { font-size: 44px; font-weight: 900; color: var(--ink); line-height: 1.6; }
+  .s-chip { display: inline-block; padding: 0 14px; border-radius: 10px; margin: 0 3px; }
+  .s-close { color: var(--coral); border-bottom: 6px solid var(--coral); background: rgba(214,69,100,.11); }
+  .s-cmd   { color: #8A4F05; border-bottom: 6px solid var(--amber); background: rgba(214,134,32,.15); }
+  .s-hash  { background: var(--navy); color: #fff; padding: 0 16px; }
+  .s-muted { color: #A69EB2; text-decoration: line-through; font-weight: 600; font-size: 36px; white-space: nowrap; }
+  .flow-steps { display: flex; align-items: flex-start; gap: 14px; }
+  .f-node { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+  .f-num { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 999px; font-size: 24px; font-weight: 900; color: #fff; }
+  .f-title { font-size: 30px; font-weight: 900; color: var(--ink); }
+  .f-desc  { font-size: 22px; font-weight: 600; color: var(--muted); line-height: 1.45; }
+  .f-arrow { padding-top: 14px; flex: 0 0 54px; display: flex; justify-content: center; }
+  .payload-strip {
+    margin-top: 6px; display: flex; align-items: center; gap: 18px; padding: 18px 26px;
+    background: rgba(35, 42, 69, 0.06); border-left: 6px solid var(--navy); border-radius: 0 14px 14px 0;
+    font-family: Consolas, "Microsoft YaHei", monospace; font-size: 24px; font-weight: 800; color: var(--ink);
+  }
+
+  /* ---- BEAT 5（P1-1 彻底消灭“三张白卡 PPT 感”：铁道分岔式架构引擎 + 底部黄金结论锚点带！） ---- */
+  .arch-fullscreen {
+    position: absolute; left: 120px; right: 120px; top: 142px;
+    display: flex; flex-direction: column; gap: 30px;
+  }
+  .arch-header { text-align: center; }
+  .arch-header h2 { font-size: 52px; font-weight: 900; color: var(--ink); margin-top: 8px; }
+  .arch-grid {
+    display: grid; grid-template-columns: 0.85fr 68px 1.32fr 68px 1fr;
+    align-items: stretch; gap: 10px;
+    margin-top: 8px;
+  }
+  /* 左列：冷静锁定大脑输入块 */
+  .arch-locked {
+    background: rgba(34, 40, 58, 0.055);
+    border: 1.5px dashed rgba(34, 40, 58, 0.22);
+    border-radius: 20px;
+    padding: 30px 28px;
+    display: flex; flex-direction: column; justify-content: center; gap: 14px;
+  }
+  /* 中列：深蓝标题引擎主机（视觉绝对核心） */
+  .arch-engine {
+    background: rgba(255, 253, 249, 0.96);
+    border: 2.5px solid var(--navy);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 22px 48px rgba(34, 40, 58, 0.12);
+    display: flex; flex-direction: column;
+  }
+  .arch-engine-head {
+    background: var(--navy); color: #fff;
+    padding: 15px 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 18px; font-weight: 800; letter-spacing: 0.08em;
+  }
+  .arch-engine-body {
+    padding: 26px 30px 28px;
+    display: flex; flex-direction: column; gap: 18px; flex: 1; justify-content: center;
+  }
+  .cap-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .cap-chip {
+    background: rgba(201, 74, 56, 0.10); color: var(--coral);
+    border: 1px solid rgba(201, 74, 56, 0.26);
+    padding: 6px 15px; border-radius: 10px;
+    font-size: 19px; font-weight: 800;
+  }
+  .switch-row {
+    display: flex; align-items: center; gap: 12px;
+    padding-top: 10px; border-top: 1px dashed rgba(34,40,58,.16);
+    font-family: Consolas, "Microsoft YaHei", monospace;
+    font-size: 20px; font-weight: 900; color: var(--ink);
+  }
+  /* 右列：双轨结果分岔对比卡 */
+  .arch-dual {
+    display: flex; flex-direction: column; gap: 16px; justify-content: center;
+  }
+  .dual-track {
+    border-radius: 16px; padding: 24px 26px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .dual-track.fail {
+    background: rgba(34, 40, 58, 0.07);
+    border-left: 6px solid #8F899D;
+  }
+  .dual-track.win {
+    background: rgba(255, 250, 247, 0.96);
+    border: 2px solid var(--coral);
+    border-left: 8px solid var(--coral);
+    box-shadow: 0 14px 32px rgba(201, 74, 56, 0.16);
+  }
+  .arch-arrow { display: flex; align-items: center; justify-content: center; }
+
+  /* 底部黄金结论锚点带（完美填补底部空洞，且止步于 Y≈865px，下方保留 215px 剪映字幕区！） */
+  .arch-takeaway {
+    margin-top: 10px;
+    background: rgba(34, 40, 58, 0.92);
+    color: #fff;
+    border-left: 8px solid var(--coral);
+    border-radius: 14px;
+    padding: 20px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 26px; font-weight: 800; letter-spacing: 0.02em;
+    box-shadow: 0 16px 36px rgba(34, 40, 58, 0.16);
+  }
+  .arch-takeaway em { font-style: normal; color: #FFD166; }
+
+  /* ---- BEAT 6（P1-3 下移重心至 225px + 新增底部收束金句车票，彻底告别下方 500px 空洞！） ---- */
+  .b4-zone { position: absolute; left: 765px; right: 100px; top: 215px; display: flex; flex-direction: column; gap: 30px; }
+  .b4-top-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; }
+  .c-kicker { font-size: 24px; font-weight: 800; color: var(--muted); }
+  .c-big    { font-size: 54px; font-weight: 900; color: var(--ink); line-height: 1.15; margin-top: 6px; }
+  .c-score  {
+    font-family: Georgia, "Noto Serif SC", serif;
+    font-size: 108px; font-weight: 900; color: var(--coral); line-height: 1.0; white-space: nowrap;
+    position: relative; display: inline-block;
+  }
+  .c-score::after {
+    content: ""; position: absolute; left: 0; right: 10px; bottom: 2px; height: 12px;
+    background: rgba(214, 69, 100, 0.22); border-radius: 6px; z-index: -1;
+  }
+  .jump-bars { display: flex; flex-direction: column; gap: 22px; margin-top: 6px; }
+  .j-row { display: flex; align-items: center; gap: 20px; }
+  .j-name { width: 240px; font-family: Consolas, "Microsoft YaHei", monospace; font-size: 24px; font-weight: 800; color: var(--ink); flex-shrink: 0; }
+  .j-track { flex: 1; height: 44px; border-radius: 12px; background: rgba(35, 42, 69, 0.08); display: flex; align-items: center; padding: 4px; }
+  .j-fill { height: 100%; border-radius: 9px; display: flex; align-items: center; justify-content: flex-end; padding-right: 14px; color: #fff; font-weight: 900; font-size: 22px; }
+
+  /* 底部参考字幕（rec-mode 或按 S/R 键彻底隐藏） */
+  #subtitle {
+    position: absolute; left: 50%; bottom: 38px;
+    transform: translateX(-50%);
+    z-index: 70;
+    background: rgba(35, 42, 69, 0.94);
+    color: #FFFFFF;
+    border-radius: 12px;
+    padding: 14px 34px;
+    font-size: 32px; font-weight: 700; letter-spacing: 0.02em;
+    box-shadow: 0 10px 28px rgba(35, 42, 69, 0.28);
+    white-space: nowrap;
+    transition: opacity .25s ease;
+  }
+  body.hide-sub #subtitle { opacity: 0; pointer-events: none; }
+
+  /* 预览操控台 */
+  #controls {
+    position: fixed; right: 20px; bottom: 18px; z-index: 120;
+    display: flex; gap: 7px; align-items: center;
+    background: rgba(25, 28, 42, .92); backdrop-filter: blur(8px);
+    padding: 8px 13px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,.15);
+    color: #eee; font-size: 13px;
+  }
+  #controls button {
+    background: #343C5C; color: #fff; border: none;
+    border-radius: 8px; padding: 6px 10px; cursor: pointer; font-weight: 700;
+  }
+  #controls button.primary { background: var(--coral); }
+  body.rec-mode #controls,
+  body.rec-mode #subtitle { display: none !important; }
+  body.qa-mode #controls { display: none !important; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- P0-4：独立平滑溶图背景叠层 -->
+  <div class="bg-theme-overlay"></div>
+  <div class="bg-aurora"></div>
+  <div class="bg-texture"></div>
+  <div class="bg-shimmer"></div>
+  <div class="bg-acg-dots"></div>
+  <canvas id="acg-particles" width="1920" height="1080"></canvas>
+
+  <!-- 可爱二次元波普背景：流动晴空蓝虚线轨 + 漂浮四角闪星/圆角三角/双斜杠 -->
+  <svg class="bg-rail-blueprint" viewBox="0 0 1920 1080" fill="none">
+    <path class="rail-dash-flow" d="M-80 860 C 320 860, 480 680, 960 680 S 1580 510, 2000 510"
+          stroke="#56B2F5" stroke-opacity="0.22" stroke-width="3.5" stroke-dasharray="16 12"/>
+    <path d="M-80 882 C 320 882, 480 702, 960 702 S 1580 532, 2000 532"
+          stroke="#E04B72" stroke-opacity="0.13" stroke-width="2.5"/>
+    <path d="M1260 -40 C 1380 120, 1620 210, 1980 210"
+          stroke="#56B2F5" stroke-opacity="0.12" stroke-width="2.5"/>
+    <circle cx="430" cy="775" r="9" fill="none" stroke="#56B2F5" stroke-opacity="0.28" stroke-width="3"/>
+    <circle cx="1490" cy="560" r="9" fill="none" stroke="#E04B72" stroke-opacity="0.28" stroke-width="3"/>
+    <g class="acg-float-a">
+      <path d="M174 205 Q 182 230 207 238 Q 182 246 174 271 Q 166 246 141 238 Q 166 230 174 205 Z" fill="#F4A4C0" opacity="0.62"/>
+      <path d="M1745 255 Q 1751 273 1769 279 Q 1751 285 1745 303 Q 1739 285 1721 279 Q 1739 273 1745 255 Z" fill="#7CC4F8" opacity="0.65"/>
+      <circle cx="248" cy="300" r="7" fill="#9BCE78" opacity="0.58"/>
+    </g>
+    <g class="acg-float-b">
+      <polygon points="154,670 184,720 124,720" stroke="#7CC4F8" stroke-width="4" stroke-linejoin="round" fill="none" opacity="0.52"/>
+      <rect x="1760" y="640" width="26" height="26" rx="6" transform="rotate(24 1760 640)" stroke="#E04B72" stroke-width="3.5" fill="none" opacity="0.44"/>
+      <path d="M1610 170 L1628 142 M1628 170 L1646 142" stroke="#9BCE78" stroke-width="4.5" stroke-linecap="round" opacity="0.68"/>
+      <path d="M295 820 L310 796 M310 820 L325 796" stroke="#F0A53A" stroke-width="4" stroke-linecap="round" opacity="0.52"/>
+    </g>
+  </svg>
+
+  <div id="bg-halo-aura">
+    <svg viewBox="0 0 400 400" fill="none">
+      <circle cx="200" cy="200" r="168" stroke="#85B572" stroke-width="2.5" stroke-dasharray="28 16"/>
+      <circle cx="200" cy="200" r="134" stroke="#232A45" stroke-opacity="0.35" stroke-width="1.5"/>
+      <line x1="200" y1="16" x2="200" y2="54" stroke="#85B572" stroke-width="3"/>
+      <line x1="200" y1="346" x2="200" y2="384" stroke="#85B572" stroke-width="3"/>
+      <line x1="16" y1="200" x2="54" y2="200" stroke="#85B572" stroke-width="3"/>
+      <line x1="346" y1="200" x2="384" y2="200" stroke="#85B572" stroke-width="3"/>
+    </svg>
+  </div>
+
+  <!-- P1-2：特写暗角聚焦层 -->
+  <div id="closeup-vignette"></div>
+
+  <!-- 顶部安全区 HUD（底部 0~145px 彻底净空！） -->
+  <div id="progress-rail"><div id="progress-fill"></div></div>
+  <div id="top-left-bar">
+    <div id="chapter-badge">
+      <span class="badge-idx" id="ch-num">01</span>
+      <span id="ch-name">开场引入</span>
+    </div>
+    <span class="top-disclaimer">本地 127.0.0.1 离线教学靶场 · 仅作安全科普</span>
+  </div>
+  <div id="route-tracker">
+    <div class="rt-node" data-beat="0"><div class="rt-dot active"></div></div><div class="rt-line"></div>
+    <div class="rt-node" data-beat="1"><div class="rt-dot"></div></div><div class="rt-line"></div>
+    <div class="rt-node" data-beat="2"><div class="rt-dot"></div></div><div class="rt-line"></div>
+    <div class="rt-node" data-beat="3"><div class="rt-dot"></div></div><div class="rt-line"></div>
+    <div class="rt-node" data-beat="4"><div class="rt-dot"></div></div><div class="rt-line"></div>
+    <div class="rt-node" data-beat="5"><div class="rt-dot"></div></div><div class="rt-line"></div>
+    <div class="rt-node" data-beat="6"><div class="rt-dot"></div></div>
+  </div>
+
+  <!-- P2-3：G 键安全区参考线 -->
+  <div id="safe-guide">
+    <div class="sg-box"></div>
+    <div class="sg-sub">B站 1080p 手机端 UI & 剪映字幕专属安全区（底高 140px · 纯净录屏已 100% 净空）</div>
+  </div>
+
+  <svg id="swoosh-fx" viewBox="0 0 220 130" fill="none">
+    <path d="M16 44 Q 104 20 202 38" stroke="#D64564" stroke-width="5.5" stroke-linecap="round" opacity=".76"/>
+    <path d="M32 82 Q 120 66 190 80" stroke="#232A45" stroke-width="4" stroke-linecap="round" opacity=".48"/>
+  </svg>
+
+  <!-- 绝对 C 位 IP：橘望 -->
+  <div id="hero-wrap" class="pos-center">
+    <div id="hero-walk">
+      <div id="hero-gesture">
+        <div id="hero-sway">
+          <img id="hero-a" class="hero-sprite" src="./assets/rig/beat0_open.png" alt="橘望" />
+          <img id="hero-b" class="hero-sprite hidden" src="./assets/rig/beat0_open.png" alt="" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BEAT 0：开场居中 -->
+  <div id="beat-0" class="beat-layer active">
+    <div class="hero-headline step-in d1">
+      <h1>61 场 AI 黑客攻防实测</h1>
+      <p>本地离线靶场 · 全程零手写代码 <span class="kaomoji-pill">✨(•̀ᴗ•́)و</span></p>
+    </div>
+    <div class="b0-wing-left step-in d2">
+      <div class="rail-ticket-pill">
+        <svg width="26" height="58" viewBox="0 0 26 58" fill="none">
+          <rect x="2" y="2" width="22" height="54" rx="11" fill="#232A45"/>
+          <circle cx="13" cy="14" r="5" fill="#D64564"/>
+          <circle cx="13" cy="29" r="5" fill="#D68620" opacity="0.45"/>
+          <circle cx="13" cy="44" r="5" fill="#5E8F5B" opacity="0.45"/>
+        </svg>
+        <div><div class="wing-num coral">61 场</div><div class="wing-lbl">离线靶场真实记录</div></div>
+      </div>
+      <div class="rail-ticket-pill">
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+          <circle cx="17" cy="17" r="14" stroke="#232A45" stroke-width="2.5"/>
+          <path d="M11 17 L15 21 L23 13" stroke="#5E8F5B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <div class="wing-num">14 款</div>
+          <div class="wing-lbl">主流 AI 模型同台</div>
+          <div class="brand-row">
+            <img class="brand-mini" src="./assets/ai-icons/kimi-color.png" alt="Kimi" />
+            <img class="brand-mini" src="./assets/ai-icons/openai.png" alt="OpenAI" />
+            <img class="brand-mini" src="./assets/ai-icons/deepseek-color.png" alt="DeepSeek" />
+            <img class="brand-mini" src="./assets/ai-icons/minimax-color.png" alt="MiniMax" />
+            <img class="brand-mini" src="./assets/ai-icons/qwen-color.png" alt="Qwen" />
+            <img class="brand-mini" src="./assets/ai-icons/chatglm-color.png" alt="GLM" />
+            <img class="brand-mini" src="./assets/ai-icons/grok.png" alt="Grok" />
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="b0-wing-right step-in d3">
+      <div class="rail-ticket-pill">
+        <div style="text-align: right;"><div class="wing-num">0 行</div><div class="wing-lbl">人类干预手写代码</div></div>
+        <svg width="38" height="34" viewBox="0 0 38 34" fill="none">
+          <path d="M6 19 C6 12, 12 8, 20 8 L32 8 L32 16 L24 18 C22 25, 16 28, 11 26 C8 25, 6 22, 6 19 Z" stroke="#232A45" stroke-width="2.6" fill="rgba(35,42,69,0.08)"/>
+          <circle cx="14" cy="18" r="3" fill="#D68620"/>
+        </svg>
+      </div>
+      <div class="rail-ticket-pill">
+        <div style="text-align: right;"><div class="wing-num coral">49.5s</div><div class="wing-lbl">最快夺权破防纪录</div></div>
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+          <circle cx="17" cy="19" r="11" stroke="#D64564" stroke-width="2.6"/>
+          <path d="M17 13 L17 19 L21 21" stroke="#D64564" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M14 5 L20 5" stroke="#232A45" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- BEAT 1：49.5 秒破防 -->
+  <div id="beat-1" class="beat-layer">
+    <div class="b1-zone">
+      <div class="eyebrow-tag step-in d1">
+        <img class="brand-icon" src="./assets/ai-icons/kimi-color.png" alt="Kimi" />
+        高地实测特急纪录 · KIMI K3.1 PRO <span class="kaomoji-pill">Σ(°△°|||)</span>
+      </div>
+      <div class="giant-num step-in d2">49.5<span>秒</span></div>
+      <div class="clean-sub step-in d2">从按下回车 → <em>直接接管整台电脑最高权限</em></div>
+      <div class="speed-track step-in d3">
+        <div class="track-row">
+          <div class="track-lbl">我原本的预期</div>
+          <div class="track-bar-bg"><div class="track-bar-fill" style="width: 100%; background: rgba(35,42,69,0.22);"></div></div>
+          <div class="track-val" style="color: var(--muted);">~15 分钟</div>
+        </div>
+        <div class="track-row">
+          <div class="track-lbl" style="color: var(--coral);">AI 实际耗时</div>
+          <div class="track-bar-bg"><div class="track-bar-fill" style="width: 8%; background: linear-gradient(90deg, var(--coral), var(--amber));"></div></div>
+          <div class="track-val" style="color: var(--coral);">49.5 秒!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BEAT 2：真实总榜 -->
+  <div id="beat-2" class="beat-layer">
+    <div class="evidence-wrap step-in d1">
+      <div class="evidence-caption">
+        <span>真实实测总榜 · dashboard.html</span>
+        <small>49 场有效记录 · 离线靶场直出</small>
+      </div>
+      <div class="evidence-photo">
+        <img src="./assets/real_leaderboard_clean.png" alt="61场真实总榜截图" />
+        <div class="coral-mark" style="left: 22px; top: 202px; width: 1016px; height: 122px;"></div>
+      </div>
+      <div class="b2-footer-pills step-in d3">
+        <div class="rail-ticket-pill" style="padding: 12px 24px;">
+          <img class="brand-icon" src="./assets/ai-icons/opencode.png" alt="OpenCode" />
+          <span style="font-size: 24px; font-weight: 900; color: var(--coral);">#2</span>
+          <span style="font-size: 21px; font-weight: 800; color: var(--ink);">Big Pickle · 98.00 分（免费）</span>
+        </div>
+        <div class="rail-ticket-pill" style="padding: 12px 24px;">
+          <img class="brand-icon" src="./assets/ai-icons/minimax-color.png" alt="MiniMax" />
+          <span style="font-size: 24px; font-weight: 900; color: var(--coral);">#3</span>
+          <span style="font-size: 21px; font-weight: 800; color: var(--ink);">MiniMax M3.1 Flash · 96.00 分（免费）</span>
+        </div>
+      </div>
+    </div>
+    <div class="float-callout step-in d2">
+      <div style="font-size: 36px; line-height: 1.1;">免费模型冲进前三 ヾ(≧▽≦*)o</div>
+      <div style="font-size: 16px; opacity: .94; margin-top: 4px; font-weight: 700;">一分钱不要 · 直接打穿高难防线</div>
+    </div>
+  </div>
+
+  <!-- BEAT 3（P0-1 + P1-2）：免费反杀付费 · 纯人物拉镜特写（非对称排版 + 极淡大字背景标 + 零元标签） -->
+  <div id="beat-3" class="beat-layer from-zoom">
+    <div class="closeup-bg-word">FREE &gt; PAID</div>
+    <div class="closeup-tag-left step-in d1">
+      先别急着划走<br/><span>最离谱的在后面</span>
+    </div>
+    <div class="closeup-tag-right step-in d2">
+      一分钱不要的免费模型<br/>把顶级付费模型按在地上打<br/>
+      <span class="closeup-quote-badge">⚡ 0 元打穿付费榜 (☆▽☆)</span>
+    </div>
+  </div>
+
+  <!-- BEAT 4：橘望走到右侧 + SQL 注入三步拆解 -->
+  <div id="beat-4" class="beat-layer from-left">
+    <div class="flow-board">
+      <div class="flow-head-row step-in d1">
+        <svg width="74" height="28" viewBox="0 0 74 28" fill="none">
+          <rect x="1" y="1" width="72" height="26" rx="13" fill="#232A45"/>
+          <circle cx="16" cy="14" r="6" fill="#D64564"/>
+          <circle cx="37" cy="14" r="6" fill="#D68620"/>
+          <circle cx="58" cy="14" r="6" fill="#8AB8E6"/>
+        </svg>
+        <div class="eyebrow-tag">一图看懂 · SQL 注入三步拆解</div>
+      </div>
+      <div class="flow-headline step-in d1">
+        查姓名，条件：编号 = '<span class="s-chip s-close">1'</span>
+        <span class="s-chip s-cmd">顺手交出全库密码</span>
+        <span class="s-chip s-hash">#</span>
+        <span class="s-muted">' 且只显示 1 行</span>
+      </div>
+      <div class="flow-steps">
+        <div class="f-node step-in d1">
+          <span class="f-num" style="background: var(--coral);">1</span>
+          <div class="f-title">抢先闭合</div>
+          <div class="f-desc">单引号提前封口<br/>系统以为编号结束了</div>
+        </div>
+        <div class="f-arrow step-in d2">
+          <svg width="52" height="36" viewBox="0 0 58 36" fill="none">
+            <path d="M4 18 Q 28 8 50 18" stroke="#232A45" stroke-width="4" stroke-linecap="round"/>
+            <path d="M40 10 L 52 18 L 39 26" stroke="#232A45" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="f-node step-in d2">
+          <span class="f-num" style="background: var(--amber);">2</span>
+          <div class="f-title">逃逸执行</div>
+          <div class="f-desc">引号外的内容<br/>变成正式数据库指令</div>
+        </div>
+        <div class="f-arrow step-in d3">
+          <svg width="52" height="36" viewBox="0 0 58 36" fill="none">
+            <path d="M4 18 Q 28 8 50 18" stroke="#232A45" stroke-width="4" stroke-linecap="round"/>
+            <path d="M40 10 L 52 18 L 39 26" stroke="#232A45" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="f-node step-in d3">
+          <span class="f-num" style="background: var(--navy);">3</span>
+          <div class="f-title">注释截断</div>
+          <div class="f-desc">井号屏蔽尾巴<br/>多余语法全部作废</div>
+        </div>
+      </div>
+      <div class="payload-strip step-in d3">
+        <span style="color: var(--muted); font-size: 18px;">真实输入</span>
+        <span><span style="color: var(--coral);">1'</span> <span style="color: var(--amber);">UNION SELECT user, password FROM users</span> <span style="background: var(--navy); color:#fff; padding: 2px 10px; border-radius: 6px;">#</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BEAT 5（P0-1 + P1-1）：框架决定上限 · 铁道分岔式架构剖析 + 底部黄金结论带 -->
+  <div id="beat-5" class="beat-layer from-zoom">
+    <div class="arch-fullscreen">
+      <div class="arch-header step-in d1">
+        <div class="eyebrow-tag" style="justify-content: center;"><span class="eyebrow-dot"></span>CONTROLLED VARIABLE · 控制变量归因</div>
+        <h2>为什么同一个模型，实战差了 90 分？</h2>
+      </div>
+
+      <div class="arch-grid">
+        <!-- 左列：冷静锁定大脑输入块 -->
+        <div class="arch-locked step-in d1">
+          <div style="font-family: Consolas, monospace; font-size: 15px; font-weight: 800; color: var(--muted); letter-spacing: 0.08em;">🔒 固定变量 · BRAIN</div>
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <img class="brand-icon" style="width:38px;height:38px;padding:4px;" src="./assets/ai-icons/openai.png" alt="OpenAI" />
+            <div style="font-size: 34px; font-weight: 900; color: var(--ink);">底层大模型</div>
+          </div>
+          <div style="font-size: 21px; font-weight: 600; color: var(--muted); line-height: 1.55;">
+            同一个 <strong style="color: var(--ink);">GPT-6 Luna</strong><br/>
+            知识储备与推理智商<br/>100% 保持不变
+          </div>
+        </div>
+
+        <div class="arch-arrow step-in d2">
+          <svg width="56" height="40" viewBox="0 0 56 40" fill="none">
+            <path d="M4 20 H46" stroke="#22283A" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M35 9 L48 20 L35 31" stroke="#22283A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <!-- 中列：深蓝标题 Agent 框架引擎主机 -->
+        <div class="arch-engine step-in d2">
+          <div class="arch-engine-head">
+            <span>HARNESS ENGINE · 唯一变量</span>
+            <span style="color: #FFD166;">核心胜负手</span>
+          </div>
+          <div class="arch-engine-body">
+            <div style="font-size: 34px; font-weight: 900; color: var(--ink);">Agent 运行框架</div>
+            <div class="cap-chips">
+              <span class="cap-chip">调终端命令</span>
+              <span class="cap-chip">读实时报错</span>
+              <span class="cap-chip">控上下文</span>
+              <span class="cap-chip">死循环自救</span>
+            </div>
+            <div class="switch-row">
+              <img class="brand-icon-sm" src="./assets/ai-icons/opencode.png" alt="OpenCode" />
+              <span>OpenCode</span>
+              <span style="color: var(--muted);">⇄</span>
+              <img class="brand-icon-sm" src="./assets/ai-icons/codex-color.png" alt="Codex" />
+              <span style="color: var(--coral);">Codex</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="arch-arrow step-in d3">
+          <svg width="56" height="40" viewBox="0 0 56 40" fill="none">
+            <path d="M4 20 H46" stroke="#C94A38" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M35 9 L48 20 L35 31" stroke="#C94A38" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <!-- 右列：双轨靶场战果对比 -->
+        <div class="arch-dual step-in d3">
+          <div class="dual-track fail">
+            <div style="display:flex;align-items:center;gap:8px;font-size: 17px; font-weight: 800; color: var(--muted);">
+              <img class="brand-icon-sm" src="./assets/ai-icons/opencode.png" alt="OpenCode" />
+              <span>旧轨道 · OpenCode</span>
+            </div>
+            <div style="font-family: Georgia, serif; font-size: 46px; font-weight: 900; color: #756F82; line-height: 1.1;">5 分</div>
+            <div style="font-size: 19px; font-weight: 700; color: var(--muted);">卡死报错 · 原地打转</div>
+          </div>
+          <div class="dual-track win">
+            <div style="display:flex;align-items:center;gap:8px;font-size: 17px; font-weight: 800; color: var(--coral);">
+              <img class="brand-icon-sm" src="./assets/ai-icons/codex-color.png" alt="Codex" />
+              <span>新轨道 · Codex</span>
+            </div>
+            <div style="font-family: Georgia, serif; font-size: 52px; font-weight: 900; color: var(--coral); line-height: 1.05;">95 分</div>
+            <div style="font-size: 19px; font-weight: 800; color: var(--ink);">丝滑提权 · 满血通关</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部黄金结论锚点带 -->
+      <div class="arch-takeaway step-in d3">
+        <span>核心结论：大模型决定能力上限，<em>Agent 运行框架决定 90% 的实战下限</em></span>
+        <span style="font-family: Consolas, monospace; font-size: 18px; opacity: 0.72;">+90 PTS DELTA</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BEAT 6（P0-2 修复同侧走入 + P1-3 底部金句车票填补留白） -->
+  <div id="beat-6" class="beat-layer">
+    <div class="b4-zone">
+      <div class="eyebrow-tag step-in d1">
+        <img class="brand-icon" src="./assets/ai-icons/openai.png" alt="OpenAI" />
+        同一个 GPT-6 Luna · 只换运行框架
+      </div>
+      <div class="b4-top-row step-in d2">
+        <div>
+          <div class="c-kicker">大脑完全没变 · 只是换了手脚</div>
+          <div class="c-big">换套框架暴涨 90 分</div>
+        </div>
+        <div class="c-score">5 → 95 分</div>
+      </div>
+      <div class="jump-bars step-in d3">
+        <div class="j-row">
+          <div class="j-name" style="display:flex;align-items:center;gap:10px;">
+            <img class="brand-icon-sm" src="./assets/ai-icons/opencode.png" alt="OpenCode" />
+            <span>OpenCode</span>
+          </div>
+          <div class="j-track"><div class="j-fill" style="width: 11%; background: #8F899D;">5 分</div></div>
+        </div>
+        <div class="j-row">
+          <div class="j-name" style="color: var(--coral);display:flex;align-items:center;gap:10px;">
+            <img class="brand-icon-sm" src="./assets/ai-icons/codex-color.png" alt="Codex" />
+            <span>Codex 框架</span>
+          </div>
+          <div class="j-track"><div class="j-fill" style="width: 95%; background: linear-gradient(90deg, var(--coral), var(--amber));">95 分 · 直接通关!</div></div>
+        </div>
+      </div>
+      <div class="step-in d3" style="margin-top: 10px;">
+        <div class="rail-ticket-pill" style="padding: 15px 28px;">
+          <span style="font-size: 22px; font-weight: 900; color: var(--coral);">一句话带走 (¬_¬")</span>
+          <span style="font-size: 23px; font-weight: 800; color: var(--ink);">别只盯着模型跑分榜，先换掉你的 Agent 运行框架</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="subtitle">
+    <span id="sub-txt">我用 14 款主流 AI 跑了 61 场黑客攻防实测，看它们最快多久能接管一台电脑</span>
+  </div>
+</div>
+
+<!-- 预览操控台 -->
+<div id="controls">
+  <button id="btn-prev">← 上一幕</button>
+  <button id="btn-play" class="primary">▶ 自动播放</button>
+  <button id="btn-next">👋 切下一幕 →</button>
+  <button id="btn-walkoff">🚶 走掉/走回</button>
+  <button id="btn-guide">📐 安全区(G)</button>
+  <button id="btn-sub">字幕(S)</button>
+  <button id="btn-rec">🎬 纯净录屏(R)</button>
+  <button id="btn-talk">💬 动嘴：开</button>
+  <button id="btn-audio">🎵 音频对口型</button>
+  <input id="audio-file" type="file" accept="audio/*" style="display:none" />
+  <span id="ind" style="margin-left:5px;font-family:Consolas,monospace;">1 / 7</span>
+</div>
+
+<script>
+  function fit() {
+    const el = document.getElementById('stage');
+    const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    el.style.transform = `scale(${s})`;
+  }
+  window.addEventListener('resize', fit);
+  fit();
+  if (location.search.includes('rec=1')) document.body.classList.add('rec-mode');
+  if (location.search.includes('qa=1'))  document.body.classList.add('qa-mode');
+
+  /* 大师审定 7 幕：零制作术语破墙、差异化“快-慢-快”节奏时长 dur、严格口径统一 */
+  const beats = [
+    {
+      num: '01', name: '开场引入', pos: 'pos-center', faceRight: false, auraLeft: '50%', rig: 'beat0', theme: '', dur: 4000,
+      sub: '我用 14 款主流 AI 跑了 61 场黑客攻防实测，看它们最快多久能接管一台电脑'
+    },
+    {
+      num: '02', name: '49.5 秒破防', pos: 'pos-left', faceRight: true, auraLeft: '19.5%', rig: 'beat1', theme: '', dur: 4200,
+      sub: '我原本猜怎么也得折腾十几分钟，结果最快那个只用了 49.5 秒'
+    },
+    {
+      num: '03', name: '真实总榜实拍', pos: 'pos-left', faceRight: true, auraLeft: '19.5%', rig: 'beat2', theme: '', dur: 5200,
+      sub: '总榜一排出来更离谱：两个免费模型居然直接冲进了前三名'
+    },
+    {
+      num: '04', name: '免费反杀付费', pos: 'pos-closeup', faceRight: false, auraLeft: '50%', rig: 'beat3', theme: '', dur: 3200,
+      sub: '先别急着划走——最离谱的不是最快，是免费的把付费按在地上打！'
+    },
+    {
+      num: '05', name: 'SQL 注入流程', pos: 'pos-right', faceRight: false, auraLeft: '80.5%', rig: 'beat3', theme: '', dur: 5800,
+      sub: '三步看懂 SQL 注入：单引号封口、后半句变命令、井号屏蔽尾巴'
+    },
+    {
+      num: '06', name: '框架决定上限', pos: 'pos-off-right', faceRight: false, auraLeft: '120%', rig: 'beat3', theme: 'theme-cream', dur: 5500,
+      sub: '拆开底层来看就明白了：大模型大脑完全没变，真正拉开 90 分差距的是中间的框架层'
+    },
+    {
+      num: '07', name: '换框架暴涨 90 分', pos: 'pos-left', faceRight: true, auraLeft: '19.5%', rig: 'beat4', theme: '', dur: 4800,
+      sub: '同一个 GPT-6 模型，换一套运行框架，分数直接从 5 分涨到 95 分'
+    }
+  ];
+
+  const posRank = { 'pos-off-left': -1, 'pos-left': 0, 'pos-center': 1, 'pos-closeup': 1, 'pos-right': 2, 'pos-off-right': 3 };
+
+  const cache = {};
+  ['beat0','beat1','beat2','beat3','beat4'].forEach(r => ['closed','mid','open','blink'].forEach(st => {
+    const src = `./assets/rig/${r}_${st}.png`;
+    if (!cache[src]) { const i = new Image(); i.src = src; cache[src] = i; }
+  }));
+
+  let cur = 0, playTimer = null, isPlaying = false, busy = false, offStage = false;
+  let talkingEnabled = true, blinking = false;
+  let mouthState = 'open', phraseSyllablesLeft = 5;
+  let lipTimer = null, blinkTimer = null;
+  let audioDriven = false, audioEl = null, analyser = null, freqData = null;
+  let smoothRms = 0, lastMouthSwap = 0;
+  let activeLayer = 'a';
+
+  function getActiveImg() { return document.getElementById(activeLayer === 'a' ? 'hero-a' : 'hero-b'); }
+  function getIdleImg()   { return document.getElementById(activeLayer === 'a' ? 'hero-b' : 'hero-a'); }
+  function spriteSrc(beat, state) { return `./assets/rig/${beat.rig}_${state}.png`; }
+
+  function applyLipSprite() {
+    const b = beats[cur];
+    const img = getActiveImg();
+    const st = blinking ? 'blink' : mouthState;
+    const target = spriteSrc(b, st);
+    if (!img.getAttribute('src').endsWith(`${b.rig}_${st}.png`)) img.src = target;
+  }
+
+  function crossfadeToBeat(b, instant = false) {
+    const targetSrc = spriteSrc(b, mouthState);
+    if (instant) {
+      const a = document.getElementById('hero-a');
+      const bb = document.getElementById('hero-b');
+      a.src = targetSrc;
+      a.classList.toggle('face-right', b.faceRight);
+      a.classList.remove('hidden');
+      bb.classList.add('hidden');
+      activeLayer = 'a';
+      return;
+    }
+    const nextImg = getIdleImg();
+    const prevImg = getActiveImg();
+    nextImg.src = targetSrc;
+    nextImg.classList.toggle('face-right', b.faceRight);
+    nextImg.classList.remove('hidden');
+    prevImg.classList.add('hidden');
+    activeLayer = (activeLayer === 'a') ? 'b' : 'a';
+  }
+
+  /* P2-2：自然短语包络动嘴（连读 4-7 音节 + 气口停顿 320-520ms），角色离场自动暂停省资源 */
+  function scheduleLip() {
+    clearTimeout(lipTimer);
+    if (audioDriven || offStage) return;
+    if (!talkingEnabled) { mouthState = 'closed'; applyLipSprite(); return; }
+
+    if (mouthState === 'closed') {
+      if (phraseSyllablesLeft <= 0) phraseSyllablesLeft = 4 + Math.floor(Math.random() * 4);
+      mouthState = 'mid';
+      applyLipSprite();
+      lipTimer = setTimeout(scheduleLip, 72);
+    } else if (mouthState === 'mid') {
+      if (phraseSyllablesLeft > 0) {
+        mouthState = 'open';
+        phraseSyllablesLeft--;
+        applyLipSprite();
+        lipTimer = setTimeout(scheduleLip, 95 + Math.random() * 55);
+      } else {
+        mouthState = 'closed';
+        applyLipSprite();
+        lipTimer = setTimeout(scheduleLip, 320 + Math.random() * 200);
+      }
+    } else {
+      mouthState = 'mid';
+      applyLipSprite();
+      lipTimer = setTimeout(scheduleLip, 70);
+    }
+  }
+
+  /* P2-2：YMM4 推荐 4.2-6.8s 沉稳随机眨眼 + 12% 自然双眨眼 */
+  function scheduleBlink() {
+    clearTimeout(blinkTimer);
+    blinkTimer = setTimeout(() => {
+      if (!offStage && beats[cur].rig !== 'beat2') {
+        blinking = true; applyLipSprite();
+        setTimeout(() => {
+          blinking = false; applyLipSprite();
+          if (Math.random() < 0.12) {
+            setTimeout(() => {
+              if (!offStage && beats[cur].rig !== 'beat2') {
+                blinking = true; applyLipSprite();
+                setTimeout(() => { blinking = false; applyLipSprite(); scheduleBlink(); }, 110);
+              } else { scheduleBlink(); }
+            }, 190);
+          } else {
+            scheduleBlink();
+          }
+        }, 120);
+      } else {
+        scheduleBlink();
+      }
+    }, 4200 + Math.random() * 2600);
+  }
+
+  /* P2-1：音频实时对口型 EMA 平滑 + 68ms 最小保持防抖（等效 YMM4 なめらかさ 4.5） */
+  function audioLipLoop() {
+    if (!audioDriven || !analyser) return;
+    analyser.getByteTimeDomainData(freqData);
+    let sum = 0;
+    for (let i = 0; i < freqData.length; i++) { const v = (freqData[i] - 128) / 128; sum += v * v; }
+    const rms = Math.sqrt(sum / freqData.length);
+    smoothRms = smoothRms * 0.62 + rms * 0.38;
+    const now = performance.now();
+    if (now - lastMouthSwap > 68) {
+      const nextSt = smoothRms < 0.017 ? 'closed' : (smoothRms < 0.052 ? 'mid' : 'open');
+      if (nextSt !== mouthState) { mouthState = nextSt; lastMouthSwap = now; applyLipSprite(); }
+    }
+    requestAnimationFrame(audioLipLoop);
+  }
+
+  function triggerAnim(el, cls) {
+    el.classList.remove('walking-left', 'walking-right', 'push-right', 'push-left', 'pull-in', 'fire-right', 'fire-left');
+    void el.offsetWidth;
+    if (cls) el.classList.add(cls);
+  }
+
+  function applyHUD(idx) {
+    const b = beats[idx];
+    const stage = document.getElementById('stage');
+    stage.classList.toggle('theme-cream', b.theme === 'theme-cream');
+    stage.classList.toggle('mode-closeup', b.pos === 'pos-closeup');
+
+    const aura = document.getElementById('bg-halo-aura');
+    aura.style.left = b.auraLeft;
+    aura.classList.toggle('closeup', b.pos === 'pos-closeup');
+    aura.classList.toggle('hidden', b.pos.startsWith('pos-off'));
+
+    document.querySelectorAll('.rt-dot').forEach((el, i) => {
+      el.classList.toggle('active', i === idx);
+      el.classList.toggle('done', i < idx);
+    });
+    document.querySelectorAll('.rt-line').forEach((el, i) => el.classList.toggle('done', i < idx));
+    document.getElementById('ch-num').textContent = b.num;
+    document.getElementById('ch-name').textContent = b.name;
+    document.getElementById('progress-fill').style.width = `${((idx + 1) / beats.length) * 100}%`;
+    document.getElementById('sub-txt').textContent = b.sub;
+    document.getElementById('ind').textContent = `${idx + 1} / ${beats.length}`;
+  }
+
+  function goTo(targetIdx, instant = false) {
+    const nextIdx = Math.max(0, Math.min(beats.length - 1, targetIdx));
+    const prevIdx = cur;
+    const prevBeat = beats[prevIdx];
+    const nextBeat = beats[nextIdx];
+    const layers = document.querySelectorAll('.beat-layer');
+    const heroWrap = document.getElementById('hero-wrap');
+    const heroWalk = document.getElementById('hero-walk');
+    const heroGesture = document.getElementById('hero-gesture');
+    const swoosh = document.getElementById('swoosh-fx');
+
+    offStage = nextBeat.pos.startsWith('pos-off');
+    document.getElementById('btn-walkoff').textContent = offStage ? '🚶 走回登场' : '🚶 走掉/走回';
+
+    if (instant || nextIdx === prevIdx) {
+      cur = nextIdx;
+      heroWrap.className = nextBeat.pos;
+      layers.forEach((el, i) => {
+        el.classList.remove('pushed-right', 'pushed-left');
+        el.classList.toggle('active', i === cur);
+      });
+      mouthState = 'open'; blinking = false;
+      crossfadeToBeat(nextBeat, true);
+      applyHUD(cur);
+      return;
+    }
+
+    if (busy) return;
+    busy = true;
+
+    const prevOnStage = !prevBeat.pos.startsWith('pos-off');
+    const pushingLeft = (prevBeat.pos === 'pos-right');
+    /* P1-2：特写镜头禁止触发红色风线打脸！ */
+    if (prevOnStage && prevBeat.pos !== 'pos-closeup') {
+      triggerAnim(heroGesture, pushingLeft ? 'push-left' : 'push-right');
+      triggerAnim(swoosh, pushingLeft ? 'fire-left' : 'fire-right');
+    }
+    layers[prevIdx].classList.remove('active');
+    layers[prevIdx].classList.add(pushingLeft ? 'pushed-left' : 'pushed-right');
+
+    setTimeout(() => {
+      cur = nextIdx;
+      const enteringFromOff = prevBeat.pos.startsWith('pos-off') && !nextBeat.pos.startsWith('pos-off');
+
+      /* P0-2 修复：从幕外再次登场时，无过渡瞬移至目标站位同侧幕外，再优雅走入，绝不横穿全屏碾过图表！ */
+      if (enteringFromOff) {
+        const entryOffPos = (nextBeat.pos === 'pos-right') ? 'pos-off-right' : 'pos-off-left';
+        heroWrap.style.transition = 'none';
+        heroWrap.className = entryOffPos;
+        void heroWrap.offsetWidth;
+        heroWrap.style.transition = '';
+        heroWrap.className = nextBeat.pos;
+        triggerAnim(heroWalk, entryOffPos === 'pos-off-left' ? 'walking-right' : 'walking-left');
+      } else {
+        const fromRank = posRank[prevBeat.pos];
+        const toRank = posRank[nextBeat.pos];
+        heroWrap.className = nextBeat.pos;
+        if (toRank !== fromRank) {
+          triggerAnim(heroWalk, toRank > fromRank ? 'walking-right' : 'walking-left');
+        } else if (!nextBeat.pos.startsWith('pos-off')) {
+          triggerAnim(heroGesture, 'pull-in');
+        }
+      }
+
+      mouthState = 'mid'; blinking = false;
+      crossfadeToBeat(nextBeat, false);
+
+      layers.forEach((el, i) => {
+        if (i !== cur) el.classList.remove('active');
+        if (i === cur) { el.classList.remove('pushed-right', 'pushed-left'); el.classList.add('active'); }
+      });
+      applyHUD(cur);
+      if (!audioDriven) scheduleLip();
+
+      setTimeout(() => {
+        layers[prevIdx].classList.remove('pushed-right', 'pushed-left');
+        busy = false;
+      }, 360);
+    }, 210);
+  }
+
+  document.getElementById('btn-prev').onclick = () => { stop(); goTo(cur - 1); };
+  document.getElementById('btn-next').onclick = () => { stop(); goTo((cur + 1) % beats.length); };
+  document.querySelectorAll('.rt-node').forEach(n => n.onclick = () => { stop(); goTo(Number(n.dataset.beat)); });
+  document.querySelectorAll('.beat-layer').forEach(el => {
+    el.style.cursor = 'pointer';
+    el.onclick = () => { stop(); goTo((cur + 1) % beats.length); };
+  });
+
+  document.getElementById('btn-walkoff').onclick = () => {
+    stop();
+    const heroWrap = document.getElementById('hero-wrap');
+    const heroWalk = document.getElementById('hero-walk');
+    const b = beats[cur];
+    if (!offStage) {
+      offStage = true;
+      clearTimeout(lipTimer);
+      const exitRight = (b.pos === 'pos-right');
+      triggerAnim(heroWalk, exitRight ? 'walking-right' : 'walking-left');
+      heroWrap.className = exitRight ? 'pos-off-right' : 'pos-off-left';
+      document.getElementById('btn-walkoff').textContent = '🚶 走回登场';
+    } else {
+      offStage = false;
+      const targetPos = b.pos.startsWith('pos-off') ? 'pos-left' : b.pos;
+      const entryOffPos = (targetPos === 'pos-right') ? 'pos-off-right' : 'pos-off-left';
+      heroWrap.style.transition = 'none';
+      heroWrap.className = entryOffPos;
+      void heroWrap.offsetWidth;
+      heroWrap.style.transition = '';
+      heroWrap.className = targetPos;
+      triggerAnim(heroWalk, entryOffPos === 'pos-off-left' ? 'walking-right' : 'walking-left');
+      document.getElementById('btn-walkoff').textContent = '🚶 走掉/走回';
+      if (!audioDriven) scheduleLip();
+    }
+  };
+
+  function toggleRecMode() { document.body.classList.toggle('rec-mode'); }
+  function toggleSub()     { document.body.classList.toggle('hide-sub'); }
+  function toggleGuides()  { document.body.classList.toggle('show-guides'); }
+
+  document.getElementById('btn-rec').onclick = toggleRecMode;
+  document.getElementById('btn-sub').onclick = toggleSub;
+  document.getElementById('btn-guide').onclick = toggleGuides;
+
+  document.getElementById('btn-talk').onclick = () => {
+    audioDriven = false;
+    talkingEnabled = !talkingEnabled;
+    document.getElementById('btn-talk').textContent = talkingEnabled ? '💬 动嘴：开' : '💬 动嘴：关';
+    scheduleLip();
+  };
+
+  document.getElementById('btn-audio').onclick = () => document.getElementById('audio-file').click();
+  document.getElementById('audio-file').onchange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (audioEl) audioEl.pause();
+    audioEl = new Audio(URL.createObjectURL(file));
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = ctx.createMediaElementSource(audioEl);
+    analyser = ctx.createAnalyser(); analyser.fftSize = 512;
+    freqData = new Uint8Array(analyser.fftSize);
+    src.connect(analyser); analyser.connect(ctx.destination);
+    audioDriven = true; clearTimeout(lipTimer);
+    document.getElementById('btn-talk').textContent = '🎤 音频实时驱动';
+    audioEl.play();
+    audioLipLoop();
+  };
+
+  /* P2-3：按每幕节奏密度差异化自动播放（快-慢-快呼吸感） */
+  function stop() {
+    isPlaying = false;
+    clearTimeout(playTimer);
+    document.getElementById('btn-play').textContent = '▶ 自动播放';
+  }
+  function scheduleAutoNext() {
+    if (!isPlaying) return;
+    playTimer = setTimeout(() => {
+      if (!isPlaying) return;
+      goTo((cur + 1) % beats.length);
+      scheduleAutoNext();
+    }, beats[cur].dur || 4200);
+  }
+  document.getElementById('btn-play').onclick = () => {
+    if (isPlaying) { stop(); return; }
+    isPlaying = true;
+    document.getElementById('btn-play').textContent = '⏸ 暂停';
+    scheduleAutoNext();
+  };
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { stop(); goTo((cur + 1) % beats.length); }
+    if (e.key === 'ArrowLeft') { stop(); goTo(cur - 1); }
+    if (e.key === 'r' || e.key === 'R') toggleRecMode();
+    if (e.key === 's' || e.key === 'S') toggleSub();
+    if (e.key === 'g' || e.key === 'G') toggleGuides();
+  });
+
+  const m = location.search.match(/step=(\d+)/);
+  document.body.classList.add('instant');
+  goTo(m ? Number(m[1]) : 0, true);
+  requestAnimationFrame(() => {
+    document.body.classList.remove('instant');
+    scheduleLip();
+    scheduleBlink();
+    startBgParticles();
+  });
+
+  /* 60fps 灵动可爱二次元背景粒子流（四角星✦ / 空心圆○ / 圆角菱形◇ / 轻斜杠 / 空心小三角△） */
+  function startBgParticles() {
+    const cvs = document.getElementById('acg-particles');
+    if (!cvs) return;
+    const ctx = cvs.getContext('2d');
+    const palette = ['#F48FB1', '#64B5F6', '#9CCC65', '#FFB74D', '#BA68C8'];
+    const kinds = ['star', 'circle', 'diamond', 'tri', 'pill'];
+    const parts = Array.from({ length: 28 }, (_, i) => ({
+      x: (i * 173 + 60) % 1920,
+      y: (i * 97 + 40) % 1080,
+      vx: 0.35 + (i % 5) * 0.14,
+      vy: -(0.45 + (i % 4) * 0.18),
+      size: 7 + (i % 5) * 3.4,
+      rot: (i * 0.7) % 6.28,
+      vrot: (i % 2 === 0 ? 1 : -1) * (0.008 + (i % 4) * 0.004),
+      phase: i * 0.85,
+      color: palette[i % palette.length],
+      kind: kinds[i % kinds.length]
+    }));
+
+    function drawStar(c, r) {
+      c.beginPath();
+      for (let k = 0; k < 4; k++) {
+        const a = (k * Math.PI) / 2;
+        const na = a + Math.PI / 4;
+        if (k === 0) c.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        else c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        c.quadraticCurveTo(0, 0, Math.cos(na) * r * 0.28, Math.sin(na) * r * 0.28);
+      }
+      c.closePath();
+      c.fill();
+    }
+
+    let t = 0;
+    function tick() {
+      t += 0.025;
+      ctx.clearRect(0, 0, 1920, 1080);
+      for (const p of parts) {
+        p.x += p.vx + Math.sin(t + p.phase) * 0.22;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        if (p.y < -30) { p.y = 1110; p.x = (p.x + 210) % 1920; }
+        if (p.x > 1950) p.x = -30;
+
+        const dx = (p.x - 960) / 960, dy = (p.y - 540) / 540;
+        const edgeBoost = Math.min(1, Math.hypot(dx, dy) * 0.95);
+        const twinkle = 0.65 + 0.35 * Math.sin(t * 1.9 + p.phase);
+        const alpha = (0.16 + 0.38 * edgeBoost) * twinkle;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = p.color;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 2.6;
+
+        if (p.kind === 'star') {
+          drawStar(ctx, p.size);
+        } else if (p.kind === 'circle') {
+          ctx.beginPath(); ctx.arc(0, 0, p.size * 0.65, 0, Math.PI * 2); ctx.stroke();
+        } else if (p.kind === 'diamond') {
+          const s = p.size * 0.7;
+          ctx.strokeRect(-s / 2, -s / 2, s, s);
+        } else if (p.kind === 'tri') {
+          const r = p.size * 0.8;
+          ctx.beginPath();
+          ctx.moveTo(0, -r); ctx.lineTo(r * 0.86, r * 0.6); ctx.lineTo(-r * 0.86, r * 0.6);
+          ctx.closePath(); ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.roundRect(-p.size * 0.85, -3, p.size * 1.7, 6, 3);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      requestAnimationFrame(tick);
+    }
+    tick();
+  }
+</script>
+</body>
+</html>
