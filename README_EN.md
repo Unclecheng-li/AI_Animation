@@ -6,7 +6,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](./LICENSE)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square)](#contributing)
-[![Skills count](https://img.shields.io/badge/Skills-17-orange?style=flat-square)](#skills-gallery)
+[![Skills count](https://img.shields.io/badge/Skills-18-orange?style=flat-square)](#skills-gallery)
 [![Spec](https://img.shields.io/badge/Spec-SKILL.md-black?style=flat-square)](https://agentskills.io)
 
 🌐 **中文版**: [`README.md`](README.md)
@@ -37,6 +37,7 @@ One sentence is all it takes:
 - 🖌️ **Opus Video Skills** — watercolour/ink character animation and word-synced lyric MVs, plus kinetic typography + WebGL portfolio and product reels
 - 🎞️ **HyperFrames render infrastructure** — deterministic MP4 from HTML, CSS, media and seekable animation, with compositions, Studio, variable batches and local/cloud rendering
 - ✅ **FrameProof video QA** — blank frames, freezes, captions, audio, metadata and source mapping, with Fix Packets and baseline revision gates
+- 🎭 **Nozomi IP stage** — a 39-beat anime-IP character stage with pseudo-3D co-stage simulation: 20 + 19 beats, an embedded Win11 engine, seven visual red lines and 64 per-beat screenshots
 
 <div align="center">
 
@@ -146,6 +147,13 @@ One sentence is all it takes:
 <a href="#video-qa-frameproof"><img alt="video-qa-frameproof" src="./skills/video-qa-frameproof/assets/preview/dashboard.png" /></a>
 <br/><a href="#video-qa-frameproof"><strong>video-qa-frameproof</strong></a>
 <br/><sub>Post-render video QA / repair and revision gates</sub>
+</td>
+</tr>
+<tr>
+<td colspan="4" valign="top" align="center">
+<a href="#nozomi-stage"><img width="1920" height="1080" alt="nozomi-stage" src="./skills/nozomi-stage/05_截图预览/episode-ch0-ch3/beat-00.jpg" /></a>
+<br/><a href="#nozomi-stage"><strong>nozomi-stage</strong></a>
+<br/><sub>Nozomi IP stage / 39 beats of character-led explainer + co-stage simulation</sub>
 </td>
 </tr>
 </table>
@@ -767,6 +775,38 @@ Links: [README](./skills/video-qa-frameproof/README.md) · [SKILL.md](./skills/v
 
 <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
 
+#### `nozomi-stage`
+
+<a href="./skills/nozomi-stage">
+<img width="1920" height="1080" alt="nozomi-stage preview" src="./skills/nozomi-stage/05_截图预览/episode-ch0-ch3/beat-00.jpg" />
+</a>
+
+**Category:** Anime IP character stage / pseudo-3D co-stage simulation / OBS screen-recorded film
+**Best for:** staging a long video around a virtual character (IP sprites) — voiceover explainers, benchmark leaderboards, ACG-style gags, and screen recordings where the character and the simulated desktop share the frame.
+
+Ships the 39-beat production stage for 《我测试了所有AI的黑客能力，他们能挖到多少漏洞呢？》 ("I tested every AI's hacking ability", chapters 0–7): 20 beats for the first half, 19 for the second, plus a 20-shot embedded Windows 11 simulation engine. Everything is offline and self-contained at a locked 1920×1080, so you can double-click and record with OBS. The same folder carries the seven visual red lines, 10 design/research specs, Nozomi's layered sprite rig, 79 AI brand icons + 22 agent/IDE logos and an offline Lucide icon library.
+
+Highlights:
+- Hard ratio budget: real Win11 simulation is capped at 25–30%; the rest is IP stage, frameless cinematic mega-type, ACG gags and hand-drawn whiteboards — Nozomi herself stays on screen ≥74% of the time
+- Simulation shares the frame with the character: a pseudo-3D tilted nested window stands beside her, and every full-screen shot gets a bottom-left Wipe reaction PIP
+- Keyboard stage control: `→` / `←` to step beats, `F` to push the nested window full-screen, `3` for pseudo-3D, `T` for the Stinger, `R` for clean recording; `?step=N&rec=1&qa=1` freezes any beat for screenshots and QA
+- Reusable benchmark beats: Galgame branching theatre, night-manga `ガーン！`, RTA runaway express, deep-space crypto byte flipping, MomoTalk theatre
+- Includes 64 per-beat / per-shot 1920×1080 screenshots with a full beat index; third-party assets (Blue Archive official sprites, AI brand icons) have their copyright boundaries flagged in the README
+
+<table>
+<tr>
+<td align="center" width="33%"><img alt="Galgame branching theatre" src="./skills/nozomi-stage/05_截图预览/nozomi-pv/beat-05.jpg" /><br /><sub>Second half, beat 5 · Galgame branching theatre</sub></td>
+<td align="center" width="33%"><img alt="61-run leaderboard in pseudo-3D" src="./skills/nozomi-stage/05_截图预览/episode-ch0-ch3/beat-06.jpg" /><br /><sub>First half, beat 6 · 61-run leaderboard, pseudo-3D</sub></td>
+<td align="center" width="33%"><img alt="Deep-space crypto stage" src="./skills/nozomi-stage/05_截图预览/nozomi-pv/beat-13.jpg" /><br /><sub>Second half, beat 13 · deep-space crypto byte flipping</sub></td>
+</tr>
+</table>
+
+Links: [README](./skills/nozomi-stage/README.md) · [SKILL.md](./skills/nozomi-stage/SKILL.md)
+
+---
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+
 ### Installation
 
 | # | Method | Best for | Pin a version? |
@@ -798,6 +838,7 @@ npx skills add https://github.com/Unclecheng-li/AI_Animation/tree/main/skills/le
 npx skills add https://github.com/Unclecheng-li/AI_Animation/tree/main/skills/opus-video-skills
 npx skills add https://github.com/Unclecheng-li/AI_Animation/tree/main/skills/hyperframes
 npx skills add https://github.com/Unclecheng-li/AI_Animation/tree/main/skills/video-qa-frameproof
+npx skills add https://github.com/Unclecheng-li/AI_Animation/tree/main/skills/nozomi-stage
 ```
 
 > **Installs the latest `main` by default.** The CLI reads each skill's latest `SKILL.md` straight from the source tree.
@@ -875,6 +916,10 @@ Use swiss-shot-demos to turn this video's voiceover script into demo animations:
 
 ```
 Pick 2-3 ui2v-motions packages suited to a "three-way comparison" and show me; then wire the chosen one onto my demo page's cue axis
+```
+
+```
+Use nozomi-stage to extend the Nozomi stage with 2 new beats for chapter 4 — read the seven red lines first, keep the 70% IP stage / ≤30% simulation ratio, and show me the storyboard before coding
 ```
 
 ### Directory Structure
@@ -972,6 +1017,14 @@ ai-animation-skills/
 │       ├── SKILL.md / README.md ← final-video scan / repair / baseline workflow
 │       ├── references/          ← file & source-aware scans / revision gates
 │       └── assets/preview/      ← Studio and source-mapping previews
+│   ├── nozomi-stage/
+│       ├── SKILL.md / README.md ← Nozomi IP stage: seven red lines + 39-beat index + 64 screenshots
+│       ├── 00_AI接手总指南_HANDOFF.md
+│       ├── 01_正式演出舞台/      ← 20 + 19 beats, embedded simulation engine, archived demos
+│       ├── 02_设计规范与专家调研/ ← 10 design specs and expert research docs
+│       ├── 03_共享素材与离线UI图标库/ ← sprite rig / AI icons / pastel SVG / offline Lucide
+│       ├── 04_关联核心脚本副本/  ← voiceover transcript + shot & asset call sheet
+│       └── 05_截图预览/          ← 64 per-beat / per-shot screenshots
 ├── web_animation/               ← Original example HTML (historical archive)
 ├── UI/                          ← UI design reference images
 ├── prompt.md                    ← Prompt template collection
