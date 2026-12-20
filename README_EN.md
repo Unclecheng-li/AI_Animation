@@ -37,7 +37,7 @@ One sentence is all it takes:
 - 🖌️ **Opus Video Skills** — watercolour/ink character animation and word-synced lyric MVs, plus kinetic typography + WebGL portfolio and product reels
 - 🎞️ **HyperFrames render infrastructure** — deterministic MP4 from HTML, CSS, media and seekable animation, with compositions, Studio, variable batches and local/cloud rendering
 - ✅ **FrameProof video QA** — blank frames, freezes, captions, audio, metadata and source mapping, with Fix Packets and baseline revision gates
-- 🎭 **Nozomi IP stage** — a 39-beat anime-IP character stage with pseudo-3D co-stage simulation: 20 + 19 beats, an embedded Win11 engine, seven visual red lines and 64 per-beat screenshots
+- 🎭 **Nozomi IP stage** — an 81-beat anime-IP character stage with pseudo-3D co-stage simulation: 40 + 41 beats, an embedded Win11 engine (13 + 11 shots), seven visual red lines, a mandatory expert self-recursion review workflow, a 32-wallpaper simulation set and 110 per-beat screenshots
 
 <div align="center">
 
@@ -153,7 +153,7 @@ One sentence is all it takes:
 <td colspan="4" valign="top" align="center">
 <a href="#nozomi-stage"><img width="1920" height="1080" alt="nozomi-stage" src="./skills/nozomi-stage/05_截图预览/episode-ch0-ch3/beat-00.jpg" /></a>
 <br/><a href="#nozomi-stage"><strong>nozomi-stage</strong></a>
-<br/><sub>Nozomi IP stage / 39 beats of character-led explainer + co-stage simulation</sub>
+<br/><sub>Nozomi IP stage / 81 beats of character-led explainer + co-stage simulation</sub>
 </td>
 </tr>
 </table>
@@ -784,20 +784,23 @@ Links: [README](./skills/video-qa-frameproof/README.md) · [SKILL.md](./skills/v
 **Category:** Anime IP character stage / pseudo-3D co-stage simulation / OBS screen-recorded film
 **Best for:** staging a long video around a virtual character (IP sprites) — voiceover explainers, benchmark leaderboards, ACG-style gags, and screen recordings where the character and the simulated desktop share the frame.
 
-Ships the 39-beat production stage for 《我测试了所有AI的黑客能力，他们能挖到多少漏洞呢？》 ("I tested every AI's hacking ability", chapters 0–7): 20 beats for the first half, 19 for the second, plus a 20-shot embedded Windows 11 simulation engine. Everything is offline and self-contained at a locked 1920×1080, so you can double-click and record with OBS. The same folder carries the seven visual red lines, 10 design/research specs, Nozomi's layered sprite rig, 79 AI brand icons + 22 agent/IDE logos and an offline Lucide icon library.
+Ships the 81-beat production stage for 《我测试了所有AI的黑客能力，他们能挖到多少漏洞呢？》 ("I tested every AI's hacking ability", chapters 0–7): 40 beats for the first half, 41 for the second, plus a 24-shot embedded Windows 11 simulation engine (13 + 11). Everything is offline and self-contained at a locked 1920×1080, so you can double-click and record with OBS. The same folder carries the reusable HANDOFF guide, the per-episode archive `00b`, the seven visual red lines, 11 design/research specs, 32 simulation wallpapers with an auto-generated manifest, Nozomi's layered sprite rig, 79 AI brand icons + 22 agent/IDE logos and an offline Lucide icon library.
 
 Highlights:
-- Hard ratio budget: real Win11 simulation is capped at 25–30%; the rest is IP stage, frameless cinematic mega-type, ACG gags and hand-drawn whiteboards — Nozomi herself stays on screen ≥74% of the time
+- Two-layer package: `00_AI接手总指南_HANDOFF.md` is reusable across videos and never changes per episode; `00b_本期项目档案_<期数>.md` is swapped wholesale for each new video
+- Ratio budget: real simulation follows the creator's instruction (default 25–35%; this episode 25 beats = 30.9%), the rest is IP stage, frameless cinematic mega-type, ACG gags and hand-drawn whiteboards — Nozomi stays on screen 85% (first half) / 78% (second half)
 - Simulation shares the frame with the character: a pseudo-3D tilted nested window stands beside her, and every full-screen shot gets a bottom-left Wipe reaction PIP
-- Keyboard stage control: `→` / `←` to step beats, `F` to push the nested window full-screen, `3` for pseudo-3D, `T` for the Stinger, `R` for clean recording; `?step=N&rec=1&qa=1` freezes any beat for screenshots and QA
+- Keyboard stage control: `→` / `←` to step beats, `F` to push the nested window full-screen, `3` for pseudo-3D, `T` for the Stinger, `R` for clean recording; `?step=N&rec=1&qa=1` freezes any beat for screenshots and QA, `?wp=` overrides the simulation wallpaper
+- Mandatory expert self-recursion review: three independent reviewers grade every beat PASS / improve / FAIL, at least two rounds, and the only exit is zero FAIL in the same round (this episode passed in round 3 with all P0 defects cleared)
+- Deterministic wallpapers: 32 wallpapers are assigned by scene number (`idx = (scene × 5 + 2 + engine offset) % 32`), so every run and every recording is reproducible
 - Reusable benchmark beats: Galgame branching theatre, night-manga `ガーン！`, RTA runaway express, deep-space crypto byte flipping, MomoTalk theatre
-- Includes 64 per-beat / per-shot 1920×1080 screenshots with a full beat index; third-party assets (Blue Archive official sprites, AI brand icons) have their copyright boundaries flagged in the README
+- Includes 110 per-beat / per-shot 1920×1080 screenshots with a full beat index; third-party assets (Blue Archive official sprites, AI brand icons) have their copyright boundaries flagged in the README
 
 <table>
 <tr>
-<td align="center" width="33%"><img alt="Galgame branching theatre" src="./skills/nozomi-stage/05_截图预览/nozomi-pv/beat-05.jpg" /><br /><sub>Second half, beat 5 · Galgame branching theatre</sub></td>
-<td align="center" width="33%"><img alt="61-run leaderboard in pseudo-3D" src="./skills/nozomi-stage/05_截图预览/episode-ch0-ch3/beat-06.jpg" /><br /><sub>First half, beat 6 · 61-run leaderboard, pseudo-3D</sub></td>
-<td align="center" width="33%"><img alt="Deep-space crypto stage" src="./skills/nozomi-stage/05_截图预览/nozomi-pv/beat-13.jpg" /><br /><sub>Second half, beat 13 · deep-space crypto byte flipping</sub></td>
+<td align="center" width="33%"><img alt="Galgame branching theatre" src="./skills/nozomi-stage/05_截图预览/nozomi-pv/beat-07.jpg" /><br /><sub>Second half, beat 7 · Galgame branching theatre</sub></td>
+<td align="center" width="33%"><img alt="61-run leaderboard in pseudo-3D" src="./skills/nozomi-stage/05_截图预览/episode-ch0-ch3/beat-13.jpg" /><br /><sub>First half, beat 13 · 61-run leaderboard, pseudo-3D</sub></td>
+<td align="center" width="33%"><img alt="Deep-space crypto stage" src="./skills/nozomi-stage/05_截图预览/nozomi-pv/beat-21.jpg" /><br /><sub>Second half, beat 21 · deep-space crypto byte flipping</sub></td>
 </tr>
 </table>
 
@@ -919,7 +922,7 @@ Pick 2-3 ui2v-motions packages suited to a "three-way comparison" and show me; t
 ```
 
 ```
-Use nozomi-stage to extend the Nozomi stage with 2 new beats for chapter 4 — read the seven red lines first, keep the 70% IP stage / ≤30% simulation ratio, and show me the storyboard before coding
+Use nozomi-stage to extend the Nozomi stage with 2 new beats for chapter 4 — read HANDOFF sections 2, 3 and 5 plus all specs in 02 first, keep the IP-stage-first ratio, and show me the storyboard before coding
 ```
 
 ### Directory Structure
@@ -1018,13 +1021,13 @@ ai-animation-skills/
 │       ├── references/          ← file & source-aware scans / revision gates
 │       └── assets/preview/      ← Studio and source-mapping previews
 │   ├── nozomi-stage/
-│       ├── SKILL.md / README.md ← Nozomi IP stage: seven red lines + 39-beat index + 64 screenshots
-│       ├── 00_AI接手总指南_HANDOFF.md
-│       ├── 01_正式演出舞台/      ← 20 + 19 beats, embedded simulation engine, archived demos
-│       ├── 02_设计规范与专家调研/ ← 10 design specs and expert research docs
+│       ├── SKILL.md / README.md ← Nozomi IP stage: seven red lines + expert review workflow + 81-beat index + 110 screenshots
+│       ├── 00_AI接手总指南_HANDOFF.md + 00b_本期项目档案_61场DVWA实测.md ← reusable guide + per-episode archive
+│       ├── 01_正式演出舞台/      ← 40 + 41 beats, embedded simulation engine (13 + 11 shots), archived demos
+│       ├── 02_设计规范与专家调研/ ← 11 design specs and expert research docs
 │       ├── 03_共享素材与离线UI图标库/ ← sprite rig / AI icons / pastel SVG / offline Lucide
 │       ├── 04_关联核心脚本副本/  ← voiceover transcript + shot & asset call sheet
-│       └── 05_截图预览/          ← 64 per-beat / per-shot screenshots
+│       └── 05_截图预览/          ← 110 per-beat / per-shot screenshots
 ├── web_animation/               ← Original example HTML (historical archive)
 ├── UI/                          ← UI design reference images
 ├── prompt.md                    ← Prompt template collection

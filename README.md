@@ -37,7 +37,7 @@
 - 🖌️ **Opus Video Skills** — 水彩/水墨角色动画与逐字歌词 MV，以及动态排版 + WebGL 作品集/产品 Reel
 - 🎞️ **HyperFrames 渲染底座** — HTML / CSS / 媒体 / 可 seek 动画到确定性 MP4，支持 composition、Studio、变量批量与本地/云端渲染
 - ✅ **FrameProof 视频 QA** — 空帧、冻结、字幕、音频、编码元数据与源码映射检查，Fix Packets 修复闭环 + baseline 回归门禁
-- 🎭 **橘望 IP 舞台** — 二次元 IP 立绘解说 + 伪 3D 同台仿真的 39 幕正式演出舞台：上半场 20 幕 / 下半场 19 幕 + 内嵌 Win11 仿真引擎，含七条视觉铁律与 64 张逐幕截图
+- 🎭 **橘望 IP 舞台** — 二次元 IP 立绘解说 + 伪 3D 同台仿真的 81 幕正式演出舞台：上半场 40 幕 / 下半场 41 幕 + 内嵌 Win11 仿真引擎（13 + 11 镜），含七条视觉铁律、强制专家自递归验收工作流、32 张仿真壁纸体系与 110 张逐幕截图
 
 <div align="center">
 
@@ -153,7 +153,7 @@
 <td colspan="4" valign="top" align="center">
 <a href="#nozomi-stage"><img width="1920" height="1080" alt="nozomi-stage" src="./skills/nozomi-stage/05_截图预览/episode-ch0-ch3/beat-00.jpg" /></a>
 <br/><a href="#nozomi-stage"><strong>nozomi-stage</strong></a>
-<br/><sub>橘望 IP 舞台 / 39 幕立绘解说 + 同台仿真</sub>
+<br/><sub>橘望 IP 舞台 / 81 幕立绘解说 + 同台仿真</sub>
 </td>
 </tr>
 </table>
@@ -784,20 +784,23 @@ Links: [README](./skills/video-qa-frameproof/README.md) · [SKILL.md](./skills/v
 **分类:** 二次元 IP 立绘解说舞台 / 伪 3D 同台仿真 / OBS 录屏成片
 **适用于:** 用虚拟角色（IP 立绘）做长视频的舞台化演播：口播解说、实测榜单、ACG 捏他演出，以及需要“人物 + 仿真实机同台”的录屏成片。
 
-收录《我测试了所有AI的黑客能力，他们能挖到多少漏洞呢？》第 0–7 章的 39 幕正式演出舞台：上半场 20 幕、下半场 19 幕，另内嵌 20 个镜头的 Win11 仿真引擎。全部离线自包含、1920×1080 锁死比例，双击即可用 OBS 录成片；同目录还带七条视觉铁律、10 份设计规范与专家调研、橘望分层立绘 rig、79 枚 AI 品牌图标 + 22 枚 Agent / IDE Logo 与离线 Lucide 图标库。
+收录《我测试了所有AI的黑客能力，他们能挖到多少漏洞呢？》第 0–7 章的 81 幕正式演出舞台：上半场 40 幕、下半场 41 幕，另内嵌 24 个镜头的 Win11 仿真引擎（13 + 11 镜）。全部离线自包含、1920×1080 锁死比例，双击即可用 OBS 录成片；同目录还带通用方法论 HANDOFF、本期档案 00b、七条视觉铁律、11 份设计规范与专家调研、32 张仿真壁纸 + 自动生成的 manifest、橘望分层立绘 rig、79 枚 AI 品牌图标 + 22 枚 Agent / IDE Logo 与离线 Lucide 图标库。
 
 亮点:
-- 黄金配比写死：真 Win11 仿真严控 25%–30%，其余 70%–75% 由 IP 舞台、电影级去框巨字、ACG 捏他与手绘白板担纲；橘望本体常驻 ≥74%
+- 通用层 + 本期层分离：`00_AI接手总指南_HANDOFF.md` 跨视频复用、永不随期数改；`00b_本期项目档案_<期数>.md` 换视频时整份替换
+- 黄金配比：真仿真占比按创作者当次指令执行（默认 25%–35%，本期 25 幕 = 30.9%），其余由 IP 舞台、电影级去框巨字、ACG 捏他与手绘白板担纲；橘望本体常驻上半场 85% / 下半场 78%
 - 仿真与人物同台：伪 3D 倾斜嵌套窗站在角色身旁讲解，全屏镜头一律配左下角 Wipe 反应小窗
-- 键盘逐幕控场：`→` / `←` 切幕、`F` 嵌套窗推全屏、`3` 伪 3D、`T` Stinger、`R` 纯净录制；`?step=N&rec=1&qa=1` 可直接定格截图与验收
+- 键盘逐幕控场：`→` / `←` 切幕、`F` 嵌套窗推全屏、`3` 伪 3D、`T` Stinger、`R` 纯净录制；`?step=N&rec=1&qa=1` 定格截图与验收，`?wp=` 可覆盖仿真壁纸
+- 强制专家自递归验收：3 位独立评审专家逐幕 PASS / 需改进 / FAIL，至少两轮，唯一终止条件是同轮 0 FAIL（本期三轮达标，P0 硬伤清零）
+- 仿真壁纸固定分配：32 张壁纸按场景号固定取图（`idx = (场景号 × 5 + 2 + 引擎偏移) % 32`），同一场景每次打开完全一致，录屏可复现
 - 标杆单幕可复用：Galgame 分岐剧场、暗夜漫画集中线 `ガーン！`、RTA 暴走特急、深空密码学字节翻转、MomoTalk 剧场
-- 附 64 张 1920×1080 逐幕 / 逐镜头截图与完整幕次索引；第三方素材（碧蓝档案官方立绘、AI 品牌图标）的版权边界已在 README 标明
+- 附 110 张 1920×1080 逐幕 / 逐镜头截图与完整幕次索引；第三方素材（碧蓝档案官方立绘、AI 品牌图标）的版权边界已在 README 标明
 
 <table>
 <tr>
-<td align="center" width="33%"><img alt="Galgame 分岐剧场" src="./skills/nozomi-stage/05_截图预览/nozomi-pv/beat-05.jpg" /><br /><sub>下半场 Beat 5 · Galgame 分岐剧场</sub></td>
-<td align="center" width="33%"><img alt="61 场总榜伪 3D 同屏" src="./skills/nozomi-stage/05_截图预览/episode-ch0-ch3/beat-06.jpg" /><br /><sub>上半场 Beat 6 · 61 场总榜伪 3D 同屏</sub></td>
-<td align="center" width="33%"><img alt="深空密码学舞台" src="./skills/nozomi-stage/05_截图预览/nozomi-pv/beat-13.jpg" /><br /><sub>下半场 Beat 13 · 深空密码学字节翻转</sub></td>
+<td align="center" width="33%"><img alt="Galgame 分岐剧场" src="./skills/nozomi-stage/05_截图预览/nozomi-pv/beat-07.jpg" /><br /><sub>下半场 Beat 7 · Galgame 分岐剧场</sub></td>
+<td align="center" width="33%"><img alt="61 场总榜伪 3D 同屏" src="./skills/nozomi-stage/05_截图预览/episode-ch0-ch3/beat-13.jpg" /><br /><sub>上半场 Beat 13 · 61 场总榜伪 3D 同屏</sub></td>
+<td align="center" width="33%"><img alt="深空密码学舞台" src="./skills/nozomi-stage/05_截图预览/nozomi-pv/beat-21.jpg" /><br /><sub>下半场 Beat 21 · 深空密码学字节翻转</sub></td>
 </tr>
 </table>
 
@@ -920,7 +923,7 @@ git clone https://github.com/Unclecheng-li/AI_Animation.git
 ```
 
 ```
-用 nozomi-stage 给橘望舞台第 4 章扩 2 幕：先读包内七条铁律，守住 70% IP 舞台 / ≤30% 仿真的配比，先出分镜表我确认
+用 nozomi-stage 给橘望舞台第 4 章扩 2 幕：先读 HANDOFF 第 2、3、5 节和 02 全部规范，守住 IP 舞台为主的配比，先出分镜表我确认
 ```
 
 ### 目录结构
@@ -1019,13 +1022,13 @@ ai-animation-skills/
 │       ├── references/          ← 文件与源码感知扫描 / 回归门禁
 │       └── assets/preview/      ← Studio 与源码定位预览
 │   ├── nozomi-stage/
-│       ├── SKILL.md / README.md ← 橘望 IP 舞台：七条铁律 + 39 幕索引 + 64 张截图
-│       ├── 00_AI接手总指南_HANDOFF.md
-│       ├── 01_正式演出舞台/      ← 上半场 20 幕 / 下半场 19 幕 + 内嵌仿真引擎 + 归档 demo
-│       ├── 02_设计规范与专家调研/ ← 10 份设计规范与专家调研
+│       ├── SKILL.md / README.md ← 橘望 IP 舞台：七条铁律 + 专家验收工作流 + 81 幕索引 + 110 张截图
+│       ├── 00_AI接手总指南_HANDOFF.md + 00b_本期项目档案_61场DVWA实测.md ← 通用层 + 本期层
+│       ├── 01_正式演出舞台/      ← 上半场 40 幕 / 下半场 41 幕 + 内嵌仿真引擎（13 + 11 镜）+ 归档 demo
+│       ├── 02_设计规范与专家调研/ ← 11 份设计规范与专家调研
 │       ├── 03_共享素材与离线UI图标库/ ← 立绘 rig / AI 图标 / 马卡龙 SVG / 离线 Lucide
 │       ├── 04_关联核心脚本副本/  ← 口播逐字稿 + 镜头与素材调用表
-│       └── 05_截图预览/          ← 64 张逐幕 / 逐镜头截图
+│       └── 05_截图预览/          ← 110 张逐幕 / 逐镜头截图
 ├── web_animation/               ← 原始示例 HTML（历史存档）
 ├── UI/                          ← UI 设计参考图
 ├── prompt.md                    ← Prompt 模板集合

@@ -1,0 +1,358 @@
+/* 自动生成：assets/wallpapers/manifest.js（由壁纸入库脚本产出，勿手改） */
+window.WALLPAPERS = {
+ "note": "仿真录屏引擎随机壁纸清单；scrim = 左侧图标列深色蒙版不透明度，用于保证白色图标文字可读",
+ "items": [
+  {
+   "file": "wp-01.jpg",
+   "orig": "1.png",
+   "src": "6000x3500",
+   "lum": 84.6,
+   "leftLum": 52.7,
+   "color": "#635051",
+   "scrim": 0.04,
+   "cls": "暗",
+   "kb": 179
+  },
+  {
+   "file": "wp-02.jpg",
+   "orig": "10.jpg",
+   "src": "3840x2124",
+   "lum": 97.4,
+   "leftLum": 135.2,
+   "color": "#6C5E5B",
+   "scrim": 0.22,
+   "cls": "中等",
+   "kb": 230
+  },
+  {
+   "file": "wp-03.jpg",
+   "orig": "11.jpg",
+   "src": "2883x1787",
+   "lum": 200.9,
+   "leftLum": 205.3,
+   "color": "#D4C5C9",
+   "scrim": 0.46,
+   "cls": "高亮",
+   "kb": 334
+  },
+  {
+   "file": "wp-04.jpg",
+   "orig": "12.jpg",
+   "src": "9686x5449",
+   "lum": 187.6,
+   "leftLum": 123.6,
+   "color": "#A3BFD8",
+   "scrim": 0.22,
+   "cls": "中等",
+   "kb": 204
+  },
+  {
+   "file": "wp-05.jpg",
+   "orig": "13.jpg",
+   "src": "1920x1200",
+   "lum": 144.6,
+   "leftLum": 61.8,
+   "color": "#8C8FA7",
+   "scrim": 0.04,
+   "cls": "暗",
+   "kb": 197
+  },
+  {
+   "file": "wp-06.jpg",
+   "orig": "14.jpg",
+   "src": "5000x3000",
+   "lum": 82.0,
+   "leftLum": 55.3,
+   "color": "#7C4645",
+   "scrim": 0.04,
+   "cls": "暗",
+   "kb": 356
+  },
+  {
+   "file": "wp-07.jpg",
+   "orig": "15.jpg",
+   "src": "1600x1200",
+   "lum": 105.5,
+   "leftLum": 119.7,
+   "color": "#766383",
+   "scrim": 0.22,
+   "cls": "中等",
+   "kb": 465
+  },
+  {
+   "file": "wp-08.jpg",
+   "orig": "16.jfif",
+   "src": "5120x2528",
+   "lum": 149.1,
+   "leftLum": 66.2,
+   "color": "#8A979C",
+   "scrim": 0.04,
+   "cls": "暗",
+   "kb": 157
+  },
+  {
+   "file": "wp-09.jpg",
+   "orig": "17.jfif",
+   "src": "5048x3062",
+   "lum": 47.4,
+   "leftLum": 34.6,
+   "color": "#272E4D",
+   "scrim": 0.04,
+   "cls": "暗",
+   "kb": 299
+  },
+  {
+   "file": "wp-10.jpg",
+   "orig": "18.jfif",
+   "src": "5760x3600",
+   "lum": 141.8,
+   "leftLum": 141.2,
+   "color": "#7791AC",
+   "scrim": 0.22,
+   "cls": "中等",
+   "kb": 377
+  },
+  {
+   "file": "wp-11.jpg",
+   "orig": "19.jfif",
+   "src": "4800x2400",
+   "lum": 146.0,
+   "leftLum": 105.3,
+   "color": "#9F8BAD",
+   "scrim": 0.12,
+   "cls": "偏暗",
+   "kb": 425
+  },
+  {
+   "file": "wp-12.jpg",
+   "orig": "19.jpg",
+   "src": "4000x3000",
+   "lum": 118.5,
+   "leftLum": 62.9,
+   "color": "#84717C",
+   "scrim": 0.04,
+   "cls": "暗",
+   "kb": 428
+  },
+  {
+   "file": "wp-13.jpg",
+   "orig": "2.png",
+   "src": "3970x2562",
+   "lum": 155.1,
+   "leftLum": 184.4,
+   "color": "#A69798",
+   "scrim": 0.34,
+   "cls": "偏亮",
+   "kb": 199
+  },
+  {
+   "file": "wp-14.jpg",
+   "orig": "20.jfif",
+   "src": "1856x1280",
+   "lum": 120.9,
+   "leftLum": 80.4,
+   "color": "#8B765F",
+   "scrim": 0.12,
+   "cls": "偏暗",
+   "kb": 315
+  },
+  {
+   "file": "wp-15.jpg",
+   "orig": "21.png",
+   "src": "3908x2098",
+   "lum": 174.2,
+   "leftLum": 158.2,
+   "color": "#90B3D2",
+   "scrim": 0.34,
+   "cls": "偏亮",
+   "kb": 381
+  },
+  {
+   "file": "wp-16.jpg",
+   "orig": "22.png",
+   "src": "5016x3541",
+   "lum": 135.2,
+   "leftLum": 105.5,
+   "color": "#918483",
+   "scrim": 0.12,
+   "cls": "偏暗",
+   "kb": 230
+  },
+  {
+   "file": "wp-17.jpg",
+   "orig": "23.png",
+   "src": "1920x1088",
+   "lum": 96.7,
+   "leftLum": 55.2,
+   "color": "#7D5861",
+   "scrim": 0.04,
+   "cls": "暗",
+   "kb": 335
+  },
+  {
+   "file": "wp-18.jpg",
+   "orig": "24.png",
+   "src": "4000x3000",
+   "lum": 158.6,
+   "leftLum": 107.9,
+   "color": "#A59D91",
+   "scrim": 0.12,
+   "cls": "偏暗",
+   "kb": 288
+  },
+  {
+   "file": "wp-19.jpg",
+   "orig": "25.png",
+   "src": "3840x2167",
+   "lum": 91.9,
+   "leftLum": 77.8,
+   "color": "#505F59",
+   "scrim": 0.12,
+   "cls": "偏暗",
+   "kb": 323
+  },
+  {
+   "file": "wp-20.jpg",
+   "orig": "26.png",
+   "src": "2019x1421",
+   "lum": 155.9,
+   "leftLum": 187.3,
+   "color": "#9A9BA5",
+   "scrim": 0.46,
+   "cls": "高亮",
+   "kb": 430
+  },
+  {
+   "file": "wp-21.jpg",
+   "orig": "3.png",
+   "src": "3840x2160",
+   "lum": 48.4,
+   "leftLum": 58.5,
+   "color": "#33302B",
+   "scrim": 0.04,
+   "cls": "暗",
+   "kb": 255
+  },
+  {
+   "file": "wp-22.jpg",
+   "orig": "4.png",
+   "src": "3840x2160",
+   "lum": 32.4,
+   "leftLum": 1.7,
+   "color": "#1E211D",
+   "scrim": 0.04,
+   "cls": "暗",
+   "kb": 124
+  },
+  {
+   "file": "wp-23.jpg",
+   "orig": "5.png",
+   "src": "4500x2800",
+   "lum": 121.0,
+   "leftLum": 93.1,
+   "color": "#76778C",
+   "scrim": 0.12,
+   "cls": "偏暗",
+   "kb": 398
+  },
+  {
+   "file": "wp-24.jpg",
+   "orig": "6.png",
+   "src": "4211x2893",
+   "lum": 211.2,
+   "leftLum": 248.3,
+   "color": "#E2D0BE",
+   "scrim": 0.46,
+   "cls": "高亮",
+   "kb": 197
+  },
+  {
+   "file": "wp-25.jpg",
+   "orig": "7.jpg",
+   "src": "3114x1440",
+   "lum": 179.7,
+   "leftLum": 205.8,
+   "color": "#A9B5C3",
+   "scrim": 0.46,
+   "cls": "高亮",
+   "kb": 337
+  },
+  {
+   "file": "wp-26.jpg",
+   "orig": "7.png",
+   "src": "4144x2122",
+   "lum": 168.4,
+   "leftLum": 151.1,
+   "color": "#95AAC5",
+   "scrim": 0.34,
+   "cls": "偏亮",
+   "kb": 481
+  },
+  {
+   "file": "wp-27.jpg",
+   "orig": "8.jpg",
+   "src": "1810x1200",
+   "lum": 136.2,
+   "leftLum": 111.8,
+   "color": "#9B8283",
+   "scrim": 0.22,
+   "cls": "中等",
+   "kb": 337
+  },
+  {
+   "file": "wp-28.jpg",
+   "orig": "9.jpg",
+   "src": "2560x1440",
+   "lum": 87.9,
+   "leftLum": 32.0,
+   "color": "#5A5755",
+   "scrim": 0.04,
+   "cls": "暗",
+   "kb": 253
+  },
+  {
+   "file": "wp-29.jpg",
+   "orig": "云堇.jpg",
+   "src": "1600x1011",
+   "lum": 167.5,
+   "leftLum": 255.0,
+   "color": "#B2A599",
+   "scrim": 0.46,
+   "cls": "高亮",
+   "kb": 276
+  },
+  {
+   "file": "wp-30.jpg",
+   "orig": "炫彩.jpg",
+   "src": "5256x3284",
+   "lum": 60.9,
+   "leftLum": 27.6,
+   "color": "#30388A",
+   "scrim": 0.04,
+   "cls": "暗",
+   "kb": 276
+  },
+  {
+   "file": "wp-31.jpg",
+   "orig": "花神之舞.png",
+   "src": "4800x2115",
+   "lum": 131.7,
+   "leftLum": 149.6,
+   "color": "#8A827B",
+   "scrim": 0.22,
+   "cls": "中等",
+   "kb": 354
+  },
+  {
+   "file": "wp-32.jpg",
+   "orig": "钟离.webp",
+   "src": "3360x1440",
+   "lum": 108.8,
+   "leftLum": 76.4,
+   "color": "#6A6C73",
+   "scrim": 0.12,
+   "cls": "偏暗",
+   "kb": 289
+  }
+ ]
+};
